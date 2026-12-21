@@ -12,83 +12,10 @@ class StatsProfileView extends StatelessWidget {
     BuildContext context,
     WorkoutViewModel vm,
   ) async {
-    final profile = vm.userProfile;
-    final heightController = TextEditingController(
-      text: profile.heightCm.toString(),
-    );
-    final weightController = TextEditingController(
-      text: profile.weightKg.toString(),
-    );
-    String selectedGender = profile.gender;
-
     await showDialog<void>(
       context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Modifica profilo'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              DropdownButtonFormField<String>(
-                initialValue: selectedGender,
-                decoration: const InputDecoration(
-                  labelText: 'Sesso',
-                  border: OutlineInputBorder(),
-                ),
-                items: const [
-                  DropdownMenuItem(value: 'Maschio', child: Text('Maschio')),
-                  DropdownMenuItem(value: 'Femmina', child: Text('Femmina')),
-                  DropdownMenuItem(value: 'Altro', child: Text('Altro')),
-                ],
-                onChanged: (value) {
-                  if (value != null) selectedGender = value;
-                },
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: heightController,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Altezza (cm)',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: weightController,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Peso (kg)',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Annulla'),
-            ),
-            FilledButton(
-              onPressed: () {
-                final parsedHeight = int.tryParse(heightController.text.trim());
-                final parsedWeight = int.tryParse(weightController.text.trim());
-                vm.updateProfile(
-                  gender: selectedGender,
-                  heightCm: parsedHeight ?? profile.heightCm,
-                  weightKg: parsedWeight ?? profile.weightKg,
-                );
-                Navigator.of(dialogContext).pop();
-              },
-              child: const Text('Salva'),
-            ),
-          ],
-        );
-      },
+      builder: (_) => _EditProfileDialog(profile: vm.userProfile),
     );
-
-    heightController.dispose();
-    weightController.dispose();
   }
 
   @override
@@ -204,6 +131,106 @@ class StatsProfileView extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         _ProfileCard(profile: profile),
+      ],
+    );
+  }
+}
+
+class _EditProfileDialog extends StatefulWidget {
+  const _EditProfileDialog({required this.profile});
+
+  final UserProfile profile;
+
+  @override
+  State<_EditProfileDialog> createState() => _EditProfileDialogState();
+}
+
+class _EditProfileDialogState extends State<_EditProfileDialog> {
+  late final TextEditingController _heightController;
+  late final TextEditingController _weightController;
+  late String _selectedGender;
+
+  @override
+  void initState() {
+    super.initState();
+    _heightController = TextEditingController(
+      text: widget.profile.heightCm.toString(),
+    );
+    _weightController = TextEditingController(
+      text: widget.profile.weightKg.toString(),
+    );
+    _selectedGender = widget.profile.gender;
+  }
+
+  @override
+  void dispose() {
+    _heightController.dispose();
+    _weightController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final vm = context.read<WorkoutViewModel>();
+
+    return AlertDialog(
+      title: const Text('Modifica profilo'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          DropdownButtonFormField<String>(
+            initialValue: _selectedGender,
+            decoration: const InputDecoration(
+              labelText: 'Sesso',
+              border: OutlineInputBorder(),
+            ),
+            items: const [
+              DropdownMenuItem(value: 'Maschio', child: Text('Maschio')),
+              DropdownMenuItem(value: 'Femmina', child: Text('Femmina')),
+              DropdownMenuItem(value: 'Altro', child: Text('Altro')),
+            ],
+            onChanged: (value) {
+              if (value != null) _selectedGender = value;
+            },
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _heightController,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(
+              labelText: 'Altezza (cm)',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _weightController,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(
+              labelText: 'Peso (kg)',
+              border: OutlineInputBorder(),
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Annulla'),
+        ),
+        FilledButton(
+          onPressed: () {
+            final parsedHeight = int.tryParse(_heightController.text.trim());
+            final parsedWeight = int.tryParse(_weightController.text.trim());
+            vm.updateProfile(
+              gender: _selectedGender,
+              heightCm: parsedHeight ?? widget.profile.heightCm,
+              weightKg: parsedWeight ?? widget.profile.weightKg,
+            );
+            Navigator.of(context).pop();
+          },
+          child: const Text('Salva'),
+        ),
       ],
     );
   }

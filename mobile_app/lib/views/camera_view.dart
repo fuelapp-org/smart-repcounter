@@ -4,10 +4,10 @@ import 'package:camera/camera.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../models/pose_result.dart';
 import '../viewmodels/workout_viewmodel.dart';
 
-/// Schermata fotocamera con preview live CameraX (Android) / AVFoundation (iOS).
-/// Nessuna connessione WebSocket aperta in questa fase.
+/// Schermata fotocamera CameraX/AVFoundation integrata con WebSocket `/ws/analyze`.
 class CameraView extends StatefulWidget {
   const CameraView({super.key});
 
@@ -44,7 +44,18 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_viewModel.disposeCamera(notify: false));
+    unawaited(_viewModel.disconnectWebSocket(notify: false));
     super.dispose();
+  }
+
+  Future<void> _showBackendDialog(
+    BuildContext context,
+    WorkoutViewModel vm,
+  ) async {
+    await showDialog<void>(
+      context: context,
+      builder: (_) => _BackendConfigDialog(initialUrl: vm.wsUrl),
+    );
   }
 
   @override
@@ -58,6 +69,14 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
       appBar: AppBar(
         title: Text(exercise?.name ?? 'Sessione'),
         actions: [
+          IconButton(
+            onPressed: () => _showBackendDialog(context, vm),
+            tooltip: 'Configura WebSocket',
+            icon: Icon(
+              vm.isWsConnected ? Icons.cloud_done : Icons.cloud_off_outlined,
+              color: vm.isWsConnected ? Colors.green : null,
+            ),
+          ),
           if (vm.canSwitchCamera)
             IconButton(
               onPressed: vm.isCameraLoading ? null : vm.switchCamera,
@@ -72,6 +91,23 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (vm.wsError != null) ...[
+                _BannerCard(
+                  icon: Icons.warning_amber_rounded,
+                  text: vm.wsError!,
+                  backgroundColor: colorScheme.errorContainer,
+                  foregroundColor: colorScheme.onErrorContainer,
+                ),
+                const SizedBox(height: 8),
+              ] else if (vm.liveFeedback.isNotEmpty) ...[
+                _BannerCard(
+                  icon: Icons.record_voice_over_outlined,
+                  text: '${vm.liveState}: ${vm.liveFeedback}',
+                  backgroundColor: colorScheme.primaryContainer,
+                  foregroundColor: colorScheme.onPrimaryContainer,
+                ),
+                const SizedBox(height: 8),
+              ],
               Expanded(
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(16),
@@ -82,18 +118,33 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
                 ),
               ),
               const SizedBox(height: 12),
-              FilledButton.icon(
-                onPressed: vm.isCameraReady ? vm.toggleLocalStream : null,
-                icon: Icon(
-                  vm.isLocalStreamActive
-                      ? Icons.stop_circle_outlined
-                      : Icons.play_circle_outline,
-                ),
-                label: Text(
-                  vm.isLocalStreamActive
-                      ? 'Ferma acquisizione locale'
-                      : 'Avvia acquisizione locale',
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: vm.isCameraReady ? vm.toggleLocalStream : null,
+                      icon: Icon(
+                        vm.isLocalStreamActive
+                            ? Icons.stop_circle_outlined
+                            : Icons.play_circle_outline,
+                      ),
+                      label: Text(
+                        vm.isLocalStreamActive
+                            ? (vm.isWsConnected
+                                ? 'Ferma streaming'
+                                : 'Ferma acquisizione locale')
+                            : (vm.isWsConnected
+                                ? 'Avvia streaming'
+                                : 'Avvia acquisizione locale'),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  OutlinedButton(
+                    onPressed: () => _showBackendDialog(context, vm),
+                    child: Text(vm.isWsConnected ? 'WS ON' : 'WS OFF'),
+                  ),
+                ],
               ),
               const SizedBox(height: 12),
               Card(
@@ -104,31 +155,48 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: [
-                          const _MetricItem(label: 'Ripetizioni', value: '0'),
                           _MetricItem(
-                            label: 'FPS locali',
-                            value: vm.isLocalStreamActive
-                                ? vm.localFps.toStringAsFixed(1)
-                                : '-',
+                            label: 'Ripetizioni',
+                            value: '${vm.liveReps}',
                           ),
                           _MetricItem(
-                            label: 'Frame',
-                            value: '${vm.localFrameCount}',
+                            label: 'Errori',
+                            value: '${vm.liveErrors}',
                           ),
+                          if (vm.isWsConnected)
+                            _MetricItem(
+                              label: 'RTT ms',
+                              value: vm.lastRttMs != null
+                                  ? vm.lastRttMs!.toStringAsFixed(0)
+                                  : '-',
+                            )
+                          else
+                            _MetricItem(
+                              label: 'FPS locali',
+                              value: vm.isLocalStreamActive
+                                  ? vm.localFps.toStringAsFixed(1)
+                                  : '-',
+                            ),
                           _MetricItem(
                             label: 'Rete',
-                            value: 'Offline',
-                            valueColor: colorScheme.primary,
+                            value: vm.isWsConnected
+                                ? (vm.activeModeUsed ?? 'LIVE')
+                                : 'Offline',
+                            valueColor: vm.isWsConnected
+                                ? Colors.green
+                                : colorScheme.primary,
                           ),
                         ],
                       ),
-                      if (vm.lastFrameResolution != null) ...[
+                      if (vm.lastInferenceMs != null ||
+                          vm.lastFrameResolution != null) ...[
                         const SizedBox(height: 8),
                         Text(
-                          'Risoluzione frame: ${vm.lastFrameResolution} • WebSocket disattivato',
+                          _buildDetailLine(vm),
                           style: textTheme.bodySmall?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                           ),
+                          textAlign: TextAlign.center,
                         ),
                       ],
                     ],
@@ -140,6 +208,27 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
         ),
       ),
     );
+  }
+
+  String _buildDetailLine(WorkoutViewModel vm) {
+    final parts = <String>[];
+    if (vm.lastFrameResolution != null) {
+      parts.add('Frame ${vm.lastFrameResolution}');
+    }
+    if (vm.lastInferenceMs != null) {
+      parts.add('Inf ${vm.lastInferenceMs!.toStringAsFixed(1)} ms');
+    }
+    if (vm.lastNetworkOverheadMs != null) {
+      parts.add('Net ${vm.lastNetworkOverheadMs!.toStringAsFixed(0)} ms');
+    }
+    if (vm.lastPayloadBytes != null) {
+      final kb = vm.lastPayloadBytes! / 1024;
+      parts.add('${kb.toStringAsFixed(1)} KB');
+    }
+    if (vm.droppedFrames > 0) {
+      parts.add('Drop ${vm.droppedFrames}');
+    }
+    return parts.join(' • ');
   }
 
   Widget _buildCameraBody(WorkoutViewModel vm, TextTheme textTheme) {
@@ -201,7 +290,181 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
     }
 
     return Center(
-      child: CameraPreview(controller),
+      child: CameraPreview(
+        controller,
+        child: vm.lastPoseResult != null
+            ? CustomPaint(
+                painter: _PoseOverlayPainter(result: vm.lastPoseResult!),
+              )
+            : null,
+      ),
+    );
+  }
+}
+
+class _BackendConfigDialog extends StatefulWidget {
+  const _BackendConfigDialog({required this.initialUrl});
+
+  final String initialUrl;
+
+  @override
+  State<_BackendConfigDialog> createState() => _BackendConfigDialogState();
+}
+
+class _BackendConfigDialogState extends State<_BackendConfigDialog> {
+  late final TextEditingController _urlController;
+
+  @override
+  void initState() {
+    super.initState();
+    _urlController = TextEditingController(text: widget.initialUrl);
+  }
+
+  @override
+  void dispose() {
+    _urlController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final liveVm = context.watch<WorkoutViewModel>();
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return AlertDialog(
+      title: const Text('Backend WebSocket'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              controller: _urlController,
+              decoration: const InputDecoration(
+                labelText: 'URL WebSocket (/ws/analyze)',
+                hintText: 'ws://10.0.2.2:8080/ws/analyze',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Emulatore Android: ws://10.0.2.2:8080/ws/analyze\n'
+              'LAN Edge: ws://<IP_PC>:8080/ws/analyze\n'
+              'Cloud Run: wss://<URL>/ws/analyze',
+              style: textTheme.bodySmall,
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: () {
+                    liveVm.setWsUrl(_urlController.text);
+                    liveVm.checkBackendHealth();
+                  },
+                  icon: const Icon(Icons.health_and_safety_outlined),
+                  label: const Text('Health'),
+                ),
+                if (liveVm.isWsConnected) ...[
+                  OutlinedButton.icon(
+                    onPressed: liveVm.sendPing,
+                    icon: const Icon(Icons.network_ping),
+                    label: const Text('Ping'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: liveVm.sendSessionReset,
+                    icon: const Icon(Icons.restart_alt),
+                    label: const Text('Reset'),
+                  ),
+                ],
+              ],
+            ),
+            if (liveVm.healthStatus != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Health: ${liveVm.healthStatus}',
+                style: textTheme.bodySmall,
+              ),
+            ],
+            if (liveVm.lastPingRttMs != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                'Ping RTT: ${liveVm.lastPingRttMs!.toStringAsFixed(0)} ms',
+                style: textTheme.bodySmall,
+              ),
+            ],
+            if (liveVm.wsError != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                liveVm.wsError!,
+                style: textTheme.bodySmall?.copyWith(color: colorScheme.error),
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Chiudi'),
+        ),
+        if (liveVm.isWsConnected)
+          FilledButton.tonal(
+            onPressed: liveVm.disconnectWebSocket,
+            child: const Text('Disconnetti'),
+          )
+        else
+          FilledButton(
+            onPressed: liveVm.isWsConnecting
+                ? null
+                : () {
+                    liveVm.setWsUrl(_urlController.text);
+                    liveVm.connectWebSocket();
+                  },
+            child: Text(liveVm.isWsConnecting ? 'Connessione...' : 'Connetti'),
+          ),
+      ],
+    );
+  }
+}
+
+class _BannerCard extends StatelessWidget {
+  const _BannerCard({
+    required this.icon,
+    required this.text,
+    required this.backgroundColor,
+    required this.foregroundColor,
+  });
+
+  final IconData icon;
+  final String text;
+  final Color backgroundColor;
+  final Color foregroundColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: foregroundColor),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: foregroundColor,
+                  ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -234,5 +497,90 @@ class _MetricItem extends StatelessWidget {
         Text(label, style: textTheme.bodySmall),
       ],
     );
+  }
+}
+
+class _PoseOverlayPainter extends CustomPainter {
+  _PoseOverlayPainter({required this.result});
+
+  final PoseResult result;
+
+  static const _connections = <(int, int)>[
+    (11, 12),
+    (11, 13),
+    (13, 15),
+    (12, 14),
+    (14, 16),
+    (11, 23),
+    (12, 24),
+    (23, 24),
+    (23, 25),
+    (25, 27),
+    (24, 26),
+    (26, 28),
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (!result.poseDetected || result.landmarks.isEmpty) return;
+
+    final byId = <int, PoseLandmark>{
+      for (final lm in result.landmarks) lm.id: lm,
+    };
+
+    final baseBonePaint = Paint()
+      ..color = Colors.white70
+      ..strokeWidth = 2.5
+      ..style = PaintingStyle.stroke;
+
+    for (final (a, b) in _connections) {
+      final la = byId[a];
+      final lb = byId[b];
+      if (la == null || lb == null) continue;
+      if (la.visibility < 0.4 || lb.visibility < 0.4) continue;
+      canvas.drawLine(
+        Offset(la.x * size.width, la.y * size.height),
+        Offset(lb.x * size.width, lb.y * size.height),
+        baseBonePaint,
+      );
+    }
+
+    for (final seg in result.highlightSegments) {
+      final la = byId[seg.startIdx];
+      final lb = byId[seg.endIdx];
+      if (la == null || lb == null) continue;
+      final segColor = switch (seg.severity) {
+        'error' => Colors.redAccent,
+        'warning' => Colors.orangeAccent,
+        _ => Colors.lightGreenAccent,
+      };
+      final paint = Paint()
+        ..color = segColor
+        ..strokeWidth = 4.5
+        ..style = PaintingStyle.stroke;
+      canvas.drawLine(
+        Offset(la.x * size.width, la.y * size.height),
+        Offset(lb.x * size.width, lb.y * size.height),
+        paint,
+      );
+    }
+
+    final pointPaint = Paint()
+      ..color = Colors.lightGreenAccent
+      ..style = PaintingStyle.fill;
+
+    for (final lm in result.landmarks) {
+      if (lm.visibility < 0.4) continue;
+      canvas.drawCircle(
+        Offset(lm.x * size.width, lm.y * size.height),
+        4,
+        pointPaint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _PoseOverlayPainter oldDelegate) {
+    return oldDelegate.result != result;
   }
 }

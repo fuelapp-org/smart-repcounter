@@ -12,6 +12,8 @@ class CameraService {
   bool get canSwitchCamera => _cameras.length > 1;
   CameraLensDirection? get lensDirection =>
       _controller?.description.lensDirection;
+  int get sensorOrientation =>
+      _controller?.description.sensorOrientation ?? 0;
 
   /// Inizializza la fotocamera preferendo quella frontale per il tracking postura.
   Future<void> initialize({

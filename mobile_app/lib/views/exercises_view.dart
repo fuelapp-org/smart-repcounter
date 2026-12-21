@@ -5,7 +5,7 @@ import '../models/exercise_item.dart';
 import '../viewmodels/workout_viewmodel.dart';
 import 'camera_view.dart';
 
-/// Schermata di selezione rapida dei 3 esercizi principali.
+/// Schermata di selezione rapida degli esercizi principali.
 class ExercisesView extends StatelessWidget {
   const ExercisesView({super.key});
 
@@ -14,6 +14,7 @@ class ExercisesView extends StatelessWidget {
       'pull_ups' => Icons.accessibility_new,
       'push_ups' => Icons.sports_gymnastics,
       'squats' => Icons.directions_run,
+      'curls' => Icons.fitness_center,
       _ => Icons.fitness_center,
     };
   }

@@ -47,6 +47,12 @@ class WorkoutViewModel extends ChangeNotifier {
       subtitle: 'Piegamento sulle gambe a corpo libero',
       muscleGroup: 'Quadricipiti e glutei',
     ),
+    ExerciseItem(
+      id: 'curls',
+      name: 'Curl',
+      subtitle: 'Flessione delle braccia con manubri',
+      muscleGroup: 'Bicipiti e avambracci',
+    ),
   ];
 
   UserProfile _userProfile = const UserProfile(

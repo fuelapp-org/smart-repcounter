@@ -17,6 +17,7 @@ void main() {
     expect(find.text('Trazioni'), findsOneWidget);
     expect(find.text('Piegamenti'), findsOneWidget);
     expect(find.text('Squat'), findsOneWidget);
+    expect(find.text('Curl'), findsOneWidget);
 
     await tester.tap(find.text('Squat'));
     await tester.pump();

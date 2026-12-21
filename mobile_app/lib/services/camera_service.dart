@@ -16,7 +16,7 @@ class CameraService {
   /// Inizializza la fotocamera preferendo quella frontale per il tracking postura.
   Future<void> initialize({
     CameraLensDirection preferredLens = CameraLensDirection.front,
-    ResolutionPreset resolutionPreset = ResolutionPreset.medium,
+    ResolutionPreset resolutionPreset = ResolutionPreset.high,
   }) async {
     _cameras = await availableCameras();
     if (_cameras.isEmpty) {

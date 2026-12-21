@@ -1,15 +1,32 @@
+import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
 
 import '../models/exercise_item.dart';
 import '../models/user_profile.dart';
 import '../models/workout_session.dart';
+import '../services/camera_service.dart';
 
-/// ViewModel principale: gestisce stato demo auth, esercizi, profilo e stats mock.
+/// ViewModel principale: gestisce stato demo auth, esercizi, profilo, stats e CameraX locale.
 class WorkoutViewModel extends ChangeNotifier {
+  WorkoutViewModel({CameraService? cameraService})
+      : _cameraService = cameraService ?? CameraService();
+
+  final CameraService _cameraService;
+  bool _isDisposed = false;
+
   bool _isDemoAuth = false;
   bool _isLoginMode = true;
   int _selectedTabIndex = 0;
   ExerciseItem? _selectedExercise;
+
+  bool _isCameraLoading = false;
+  bool _isLocalStreamActive = false;
+  String? _cameraError;
+  int _localFrameCount = 0;
+  int _framesSinceLastFpsTick = 0;
+  DateTime? _lastFpsTick;
+  double _localFps = 0;
+  String? _lastFrameResolution;
 
   final List<ExerciseItem> _exercises = const [
     ExerciseItem(
@@ -63,10 +80,26 @@ class WorkoutViewModel extends ChangeNotifier {
   UserProfile get userProfile => _userProfile;
   WorkoutStats get stats => _stats;
 
+  CameraController? get cameraController => _cameraService.controller;
+  bool get isCameraLoading => _isCameraLoading;
+  bool get isCameraReady => _cameraService.isInitialized && !_isCameraLoading;
+  bool get isLocalStreamActive => _isLocalStreamActive;
+  bool get canSwitchCamera => _cameraService.canSwitchCamera;
+  String? get cameraError => _cameraError;
+  int get localFrameCount => _localFrameCount;
+  double get localFps => _localFps;
+  String? get lastFrameResolution => _lastFrameResolution;
+
+  void _safeNotify() {
+    if (!_isDisposed) {
+      notifyListeners();
+    }
+  }
+
   void setLoginMode(bool isLogin) {
     if (_isLoginMode == isLogin) return;
     _isLoginMode = isLogin;
-    notifyListeners();
+    _safeNotify();
   }
 
   void enterDemoMode({String? name, String? email}) {
@@ -79,12 +112,12 @@ class WorkoutViewModel extends ChangeNotifier {
     );
     _isDemoAuth = true;
     _selectedTabIndex = 0;
-    notifyListeners();
+    _safeNotify();
   }
 
   void exitDemoMode() {
     _isDemoAuth = false;
-    notifyListeners();
+    _safeNotify();
   }
 
   void selectTab(int index) {
@@ -94,12 +127,12 @@ class WorkoutViewModel extends ChangeNotifier {
     }
     if (_selectedTabIndex == index) return;
     _selectedTabIndex = index;
-    notifyListeners();
+    _safeNotify();
   }
 
   void selectExercise(ExerciseItem exercise) {
     _selectedExercise = exercise;
-    notifyListeners();
+    _safeNotify();
   }
 
   void updateProfile({
@@ -112,6 +145,129 @@ class WorkoutViewModel extends ChangeNotifier {
       heightCm: heightCm,
       weightKg: weightKg,
     );
-    notifyListeners();
+    _safeNotify();
+  }
+
+  Future<void> initializeCamera() async {
+    if (_isCameraLoading) return;
+    _isCameraLoading = true;
+    _cameraError = null;
+    _resetStreamMetrics();
+    _safeNotify();
+
+    try {
+      await _cameraService.initialize();
+    } on CameraException catch (e) {
+      _cameraError = _formatCameraError(e);
+    } catch (_) {
+      _cameraError = 'Impossibile inizializzare la fotocamera.';
+    } finally {
+      _isCameraLoading = false;
+      _safeNotify();
+    }
+  }
+
+  Future<void> switchCamera() async {
+    if (_isCameraLoading || !_cameraService.canSwitchCamera) return;
+    _isCameraLoading = true;
+    _cameraError = null;
+    _resetStreamMetrics();
+    _safeNotify();
+
+    try {
+      await _cameraService.switchCamera();
+    } on CameraException catch (e) {
+      _cameraError = _formatCameraError(e);
+    } catch (_) {
+      _cameraError = 'Impossibile cambiare fotocamera.';
+    } finally {
+      _isCameraLoading = false;
+      _safeNotify();
+    }
+  }
+
+  /// Avvia o ferma lo stream locale dei frame CameraX senza aprire WebSocket.
+  Future<void> toggleLocalStream() async {
+    if (!isCameraReady) return;
+
+    try {
+      if (_isLocalStreamActive) {
+        await _cameraService.stopImageStream();
+        _isLocalStreamActive = false;
+        _localFps = 0;
+        _safeNotify();
+      } else {
+        _resetStreamMetrics();
+        _lastFpsTick = DateTime.now();
+        _isLocalStreamActive = true;
+        _safeNotify();
+
+        await _cameraService.startImageStream(_onCameraFrame);
+      }
+    } on CameraException catch (e) {
+      _isLocalStreamActive = false;
+      _cameraError = _formatCameraError(e);
+      _safeNotify();
+    }
+  }
+
+  void _onCameraFrame(CameraImage image) {
+    _localFrameCount++;
+    _framesSinceLastFpsTick++;
+    _lastFrameResolution ??= '${image.width}x${image.height}';
+
+    final now = DateTime.now();
+    final lastTick = _lastFpsTick;
+    if (lastTick == null) {
+      _lastFpsTick = now;
+      return;
+    }
+
+    final elapsedMs = now.difference(lastTick).inMilliseconds;
+    if (elapsedMs >= 1000) {
+      _localFps = (_framesSinceLastFpsTick * 1000) / elapsedMs;
+      _framesSinceLastFpsTick = 0;
+      _lastFpsTick = now;
+      _lastFrameResolution = '${image.width}x${image.height}';
+      _safeNotify();
+    }
+  }
+
+  void _resetStreamMetrics() {
+    _isLocalStreamActive = false;
+    _localFrameCount = 0;
+    _framesSinceLastFpsTick = 0;
+    _lastFpsTick = null;
+    _localFps = 0;
+    _lastFrameResolution = null;
+  }
+
+  String _formatCameraError(CameraException e) {
+    return switch (e.code) {
+      'CameraAccessDenied' =>
+        'Permesso fotocamera negato. Abilitalo dalle impostazioni.',
+      'CameraAccessDeniedWithoutPrompt' =>
+        'Permesso fotocamera disabilitato. Abilitalo dalle impostazioni.',
+      'CameraAccessRestricted' =>
+        'Accesso alla fotocamera limitato dal sistema.',
+      'no_camera' => 'Nessuna fotocamera disponibile sul dispositivo.',
+      _ => e.description ?? 'Errore fotocamera (${e.code}).',
+    };
+  }
+
+  Future<void> disposeCamera({bool notify = true}) async {
+    _resetStreamMetrics();
+    _cameraError = null;
+    await _cameraService.dispose();
+    if (notify) {
+      _safeNotify();
+    }
+  }
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    _cameraService.dispose();
+    super.dispose();
   }
 }

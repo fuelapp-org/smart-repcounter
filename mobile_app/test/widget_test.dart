@@ -19,9 +19,11 @@ void main() {
     expect(find.text('Squat'), findsOneWidget);
 
     await tester.tap(find.text('Squat'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.text('Anteprima camera (mockup)'), findsOneWidget);
+    expect(find.text('Avvia acquisizione locale'), findsOneWidget);
+    expect(find.text('Offline'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
 

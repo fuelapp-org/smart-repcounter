@@ -4,8 +4,8 @@ import 'package:camera/camera.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../models/pose_result.dart';
 import '../viewmodels/workout_viewmodel.dart';
+import 'widgets/pose_overlay_painter.dart';
 
 /// Schermata fotocamera CameraX/AVFoundation integrata con WebSocket `/ws/analyze`.
 class CameraView extends StatefulWidget {
@@ -91,7 +91,16 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (vm.wsError != null) ...[
+              if (!vm.isBodyInFrame) ...[
+                _BannerCard(
+                  icon: Icons.warning_amber_rounded,
+                  text: vm.framingWarningMessage ??
+                      WorkoutViewModel.framingAlertText,
+                  backgroundColor: const Color(0xFFFEF08A),
+                  foregroundColor: const Color(0xFF713F12),
+                ),
+                const SizedBox(height: 8),
+              ] else if (vm.wsError != null) ...[
                 _BannerCard(
                   icon: Icons.warning_amber_rounded,
                   text: vm.wsError!,
@@ -99,12 +108,20 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
                   foregroundColor: colorScheme.onErrorContainer,
                 ),
                 const SizedBox(height: 8),
-              ] else if (vm.liveFeedback.isNotEmpty) ...[
+              ] else if (vm.effectiveLiveFeedback.isNotEmpty) ...[
                 _BannerCard(
                   icon: Icons.record_voice_over_outlined,
-                  text: '${vm.liveState}: ${vm.liveFeedback}',
-                  backgroundColor: colorScheme.primaryContainer,
-                  foregroundColor: colorScheme.onPrimaryContainer,
+                  text: '${vm.effectiveLiveState}: ${vm.effectiveLiveFeedback}',
+                  backgroundColor: vm.isDemoPoseActive
+                      ? (vm.demoIsGoodForm
+                          ? Colors.green.withValues(alpha: 0.16)
+                          : Colors.red.withValues(alpha: 0.16))
+                      : colorScheme.primaryContainer,
+                  foregroundColor: vm.isDemoPoseActive
+                      ? (vm.demoIsGoodForm
+                          ? Colors.green.shade800
+                          : Colors.red.shade800)
+                      : colorScheme.onPrimaryContainer,
                 ),
                 const SizedBox(height: 8),
               ],
@@ -117,6 +134,8 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
                   ),
                 ),
               ),
+              const SizedBox(height: 10),
+              _buildDemoControls(vm, colorScheme),
               const SizedBox(height: 12),
               Row(
                 children: [
@@ -231,7 +250,89 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
     return parts.join(' • ');
   }
 
+  Widget _buildDemoControls(WorkoutViewModel vm, ColorScheme colorScheme) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        FilterChip(
+          selected: vm.isDemoPoseActive,
+          onSelected: (_) => vm.toggleDemoPose(),
+          avatar: Icon(
+            vm.isDemoPoseActive
+                ? Icons.visibility
+                : Icons.visibility_outlined,
+            size: 18,
+          ),
+          label: Text(vm.isDemoPoseActive ? 'Demo ON' : 'Demo Overlay'),
+        ),
+        if (vm.isDemoPoseActive) ...[
+          ChoiceChip(
+            selected: !vm.demoOutOfFrame && vm.demoIsGoodForm,
+            onSelected: (_) => vm.setDemoForm(true),
+            selectedColor: Colors.green.withValues(alpha: 0.22),
+            avatar: const Icon(
+              Icons.check_circle_outline,
+              size: 18,
+              color: Colors.green,
+            ),
+            label: const Text('Corretta'),
+          ),
+          ChoiceChip(
+            selected: !vm.demoOutOfFrame && !vm.demoIsGoodForm,
+            onSelected: (_) => vm.setDemoForm(false),
+            selectedColor: Colors.red.withValues(alpha: 0.22),
+            avatar: const Icon(
+              Icons.error_outline,
+              size: 18,
+              color: Colors.red,
+            ),
+            label: const Text('Errore'),
+          ),
+          ChoiceChip(
+            selected: vm.demoOutOfFrame,
+            onSelected: (_) => vm.setDemoOutOfFrame(),
+            selectedColor: Colors.amber.withValues(alpha: 0.3),
+            avatar: Icon(
+              Icons.warning_amber_rounded,
+              size: 18,
+              color: Colors.amber.shade800,
+            ),
+            label: const Text('Fuori quadro'),
+          ),
+        ],
+      ],
+    );
+  }
+
   Widget _buildCameraBody(WorkoutViewModel vm, TextTheme textTheme) {
+    final poseResult = vm.effectivePoseResult;
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        _buildCameraPreviewOrPlaceholder(vm, textTheme),
+        if (poseResult != null)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: CustomPaint(
+                painter: PoseOverlayPainter(
+                  result: poseResult,
+                  exerciseType: vm.selectedExerciseType,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildCameraPreviewOrPlaceholder(
+    WorkoutViewModel vm,
+    TextTheme textTheme,
+  ) {
     if (vm.isCameraLoading) {
       return const Center(
         child: Column(
@@ -290,14 +391,7 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
     }
 
     return Center(
-      child: CameraPreview(
-        controller,
-        child: vm.lastPoseResult != null
-            ? CustomPaint(
-                painter: _PoseOverlayPainter(result: vm.lastPoseResult!),
-              )
-            : null,
-      ),
+      child: CameraPreview(controller),
     );
   }
 }
@@ -500,87 +594,4 @@ class _MetricItem extends StatelessWidget {
   }
 }
 
-class _PoseOverlayPainter extends CustomPainter {
-  _PoseOverlayPainter({required this.result});
 
-  final PoseResult result;
-
-  static const _connections = <(int, int)>[
-    (11, 12),
-    (11, 13),
-    (13, 15),
-    (12, 14),
-    (14, 16),
-    (11, 23),
-    (12, 24),
-    (23, 24),
-    (23, 25),
-    (25, 27),
-    (24, 26),
-    (26, 28),
-  ];
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (!result.poseDetected || result.landmarks.isEmpty) return;
-
-    final byId = <int, PoseLandmark>{
-      for (final lm in result.landmarks) lm.id: lm,
-    };
-
-    final baseBonePaint = Paint()
-      ..color = Colors.white70
-      ..strokeWidth = 2.5
-      ..style = PaintingStyle.stroke;
-
-    for (final (a, b) in _connections) {
-      final la = byId[a];
-      final lb = byId[b];
-      if (la == null || lb == null) continue;
-      if (la.visibility < 0.4 || lb.visibility < 0.4) continue;
-      canvas.drawLine(
-        Offset(la.x * size.width, la.y * size.height),
-        Offset(lb.x * size.width, lb.y * size.height),
-        baseBonePaint,
-      );
-    }
-
-    for (final seg in result.highlightSegments) {
-      final la = byId[seg.startIdx];
-      final lb = byId[seg.endIdx];
-      if (la == null || lb == null) continue;
-      final segColor = switch (seg.severity) {
-        'error' => Colors.redAccent,
-        'warning' => Colors.orangeAccent,
-        _ => Colors.lightGreenAccent,
-      };
-      final paint = Paint()
-        ..color = segColor
-        ..strokeWidth = 4.5
-        ..style = PaintingStyle.stroke;
-      canvas.drawLine(
-        Offset(la.x * size.width, la.y * size.height),
-        Offset(lb.x * size.width, lb.y * size.height),
-        paint,
-      );
-    }
-
-    final pointPaint = Paint()
-      ..color = Colors.lightGreenAccent
-      ..style = PaintingStyle.fill;
-
-    for (final lm in result.landmarks) {
-      if (lm.visibility < 0.4) continue;
-      canvas.drawCircle(
-        Offset(lm.x * size.width, lm.y * size.height),
-        4,
-        pointPaint,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _PoseOverlayPainter oldDelegate) {
-    return oldDelegate.result != result;
-  }
-}

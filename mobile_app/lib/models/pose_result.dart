@@ -1,11 +1,44 @@
+/// Esercizi supportati dall'overlay 2D dell'esoscheletro.
+enum ExerciseType {
+  pullUps('pull_ups'),
+  pushUps('push_ups'),
+  squats('squats'),
+  curls('curls');
+
+  const ExerciseType(this.id);
+  final String id;
+
+  static ExerciseType fromId(String? rawId) {
+    final normalized = (rawId ?? '').trim().toLowerCase();
+    return switch (normalized) {
+      'pull_ups' || 'pull_up' || 'pullups' || 'trazioni' =>
+        ExerciseType.pullUps,
+      'push_ups' || 'push_up' || 'pushups' || 'piegamenti' =>
+        ExerciseType.pushUps,
+      'squats' || 'squat' => ExerciseType.squats,
+      'curls' || 'curl' || 'bicep_curl' || 'bicep_curls' =>
+        ExerciseType.curls,
+      _ => ExerciseType.squats,
+    };
+  }
+
+  /// ID MediaPipe Pose dei giunti chiave per ciascun esercizio.
+  Set<int> get keyJointIds => switch (this) {
+        ExerciseType.pullUps => const {11, 12, 13, 14},
+        ExerciseType.pushUps => const {11, 12, 13, 14, 23, 24, 27, 28},
+        ExerciseType.squats => const {23, 24, 25, 26},
+        ExerciseType.curls => const {11, 12, 13, 14, 15, 16},
+      };
+}
+
 /// Singolo landmark MediaPipe Pose in coordinate normalizzate [0.0, 1.0].
 class PoseLandmark {
   const PoseLandmark({
     required this.id,
     required this.x,
     required this.y,
-    required this.z,
-    required this.visibility,
+    this.z = 0.0,
+    this.visibility = 1.0,
   });
 
   final int id;
@@ -15,12 +48,13 @@ class PoseLandmark {
   final double visibility;
 
   factory PoseLandmark.fromJson(Map<String, dynamic> json) {
+    final rawVis = json['visibility'] ?? json['confidence'];
     return PoseLandmark(
       id: (json['id'] as num).toInt(),
       x: (json['x'] as num).toDouble(),
       y: (json['y'] as num).toDouble(),
       z: ((json['z'] as num?) ?? 0).toDouble(),
-      visibility: (json['visibility'] as num).toDouble(),
+      visibility: rawVis is num ? rawVis.toDouble() : 1.0,
     );
   }
 }
@@ -65,6 +99,10 @@ class PoseResult {
     required this.errors,
     required this.state,
     required this.feedback,
+    this.isGoodForm = true,
+    this.isBodyInFrame = true,
+    this.activeJoints = const [],
+    this.angles,
   });
 
   final String sessionId;
@@ -80,10 +118,32 @@ class PoseResult {
   final int errors;
   final String state;
   final String feedback;
+  final bool isGoodForm;
+  final bool isBodyInFrame;
+  final List<String> activeJoints;
+  final Map<String, double>? angles;
 
   factory PoseResult.fromJson(Map<String, dynamic> json) {
     final rawLandmarks = json['landmarks'] as List<dynamic>? ?? const [];
     final rawSegments = json['highlight_segments'] as List<dynamic>? ?? const [];
+    final rawActiveJoints = json['active_joints'] as List<dynamic>? ?? const [];
+    final rawAngles = json['angles'];
+
+    final parsedSegments = rawSegments
+        .whereType<Map<String, dynamic>>()
+        .map(HighlightSegment.fromJson)
+        .toList(growable: false);
+
+    final parsedAngles = rawAngles is Map
+        ? <String, double>{
+            for (final entry in rawAngles.entries)
+              if (entry.value is num)
+                entry.key.toString(): (entry.value as num).toDouble(),
+          }
+        : null;
+
+    final hasErrorSegment =
+        parsedSegments.any((seg) => seg.severity == 'error');
 
     return PoseResult(
       sessionId: (json['session_id'] as String?) ?? '',
@@ -97,14 +157,19 @@ class PoseResult {
           .whereType<Map<String, dynamic>>()
           .map(PoseLandmark.fromJson)
           .toList(growable: false),
-      highlightSegments: rawSegments
-          .whereType<Map<String, dynamic>>()
-          .map(HighlightSegment.fromJson)
-          .toList(growable: false),
+      highlightSegments: parsedSegments,
       reps: ((json['reps'] as num?) ?? 0).toInt(),
       errors: ((json['errors'] as num?) ?? 0).toInt(),
       state: (json['state'] as String?) ?? 'IDLE',
       feedback: (json['feedback'] as String?) ?? '',
+      isGoodForm: (json['is_good_form'] as bool?) ?? !hasErrorSegment,
+      isBodyInFrame: (json['is_body_in_frame'] as bool?) ?? true,
+      activeJoints: rawActiveJoints
+          .map((e) => e.toString())
+          .toList(growable: false),
+      angles: (parsedAngles != null && parsedAngles.isNotEmpty)
+          ? parsedAngles
+          : null,
     );
   }
 }

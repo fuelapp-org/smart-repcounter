@@ -68,6 +68,17 @@ class WorkoutViewModel extends ChangeNotifier {
   String _liveState = 'IDLE';
   String _liveFeedback = '';
 
+  // Modalita demo locale (overlay mock senza backend)
+  bool _isDemoPoseActive = false;
+  bool _demoIsGoodForm = true;
+  bool _demoOutOfFrame = false;
+
+  // Controllo visibilita e inquadratura
+  static const String framingAlertText =
+      'Allontanati / Inquadra tutto il corpo';
+  bool _isBodyInFrame = true;
+  String? _framingWarningMessage;
+
   final List<ExerciseItem> _exercises = const [
     ExerciseItem(
       id: 'pull_ups',
@@ -158,6 +169,31 @@ class WorkoutViewModel extends ChangeNotifier {
   String get liveState => _liveState;
   String get liveFeedback => _liveFeedback;
 
+  // Getters Demo Overlay & Inquadratura
+  bool get isDemoPoseActive => _isDemoPoseActive;
+  bool get demoIsGoodForm => _demoIsGoodForm;
+  bool get demoOutOfFrame => _demoOutOfFrame;
+  bool get isBodyInFrame =>
+      _isDemoPoseActive ? !_demoOutOfFrame : _isBodyInFrame;
+  String? get framingWarningMessage =>
+      isBodyInFrame ? null : (_framingWarningMessage ?? framingAlertText);
+  ExerciseType get selectedExerciseType =>
+      ExerciseType.fromId(_selectedExercise?.id);
+  PoseResult? get effectivePoseResult =>
+      _isDemoPoseActive ? _buildDemoPoseResult() : _lastPoseResult;
+  String get effectiveLiveState => _isDemoPoseActive
+      ? (_demoOutOfFrame
+          ? 'OUT_OF_FRAME'
+          : (_demoIsGoodForm ? 'GOOD_FORM' : 'FORM_ERROR'))
+      : _liveState;
+  String get effectiveLiveFeedback => _isDemoPoseActive
+      ? (_demoOutOfFrame
+          ? framingAlertText
+          : (_demoIsGoodForm
+              ? 'Demo: postura corretta (semaforo verde).'
+              : 'Demo: errore postura/angolo rilevato (semaforo rosso).'))
+      : _liveFeedback;
+
   static String _generateSessionId() {
     final now = DateTime.now().millisecondsSinceEpoch;
     return 'sess-$now';
@@ -167,6 +203,205 @@ class WorkoutViewModel extends ChangeNotifier {
     if (!_isDisposed) {
       notifyListeners();
     }
+  }
+
+  void toggleDemoPose() {
+    _isDemoPoseActive = !_isDemoPoseActive;
+    _safeNotify();
+  }
+
+  void toggleDemoForm() {
+    if (!_isDemoPoseActive) {
+      _isDemoPoseActive = true;
+    }
+    _demoOutOfFrame = false;
+    _demoIsGoodForm = !_demoIsGoodForm;
+    _safeNotify();
+  }
+
+  void setDemoForm(bool isGoodForm) {
+    _isDemoPoseActive = true;
+    _demoOutOfFrame = false;
+    _demoIsGoodForm = isGoodForm;
+    _safeNotify();
+  }
+
+  void setDemoOutOfFrame() {
+    _isDemoPoseActive = true;
+    _demoOutOfFrame = true;
+    _safeNotify();
+  }
+
+  /// Verifica che tutti i giunti chiave dell'esercizio attivo siano visibili
+  /// (`visibility >= 0.5`) e ben dentro i margini normalizzati `[0.03, 0.97]`.
+  bool checkBodyInFrame(PoseResult result, ExerciseType exercise) {
+    if (!result.isBodyInFrame) return false;
+    if (!result.poseDetected || result.landmarks.isEmpty) return false;
+
+    final byId = <int, PoseLandmark>{
+      for (final lm in result.landmarks) lm.id: lm,
+    };
+
+    for (final jointId in exercise.keyJointIds) {
+      final lm = byId[jointId];
+      if (lm == null) return false;
+      if (lm.visibility < 0.5) return false;
+      if (lm.x < 0.03 || lm.x > 0.97 || lm.y < 0.03 || lm.y > 0.97) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  PoseResult _buildDemoPoseResult() {
+    final exercise = selectedExerciseType;
+    final good = _demoIsGoodForm;
+    final outOfFrame = _demoOutOfFrame;
+
+    PoseLandmark lm(
+      int id,
+      double x,
+      double y, {
+      double visibility = 0.99,
+    }) =>
+        PoseLandmark(
+          id: id,
+          x: x,
+          y: y,
+          z: 0.0,
+          visibility: visibility,
+        );
+
+    final (landmarks, activeJoints, angles) = switch (exercise) {
+      ExerciseType.pullUps => (
+          [
+            lm(11, 0.38, 0.38), // L shoulder
+            lm(12, 0.62, 0.38), // R shoulder
+            lm(
+              13,
+              outOfFrame ? 0.01 : 0.28,
+              good ? 0.27 : 0.24,
+              visibility: outOfFrame ? 0.3 : 0.99,
+            ), // L elbow
+            lm(14, 0.72, good ? 0.27 : 0.24), // R elbow
+            lm(15, 0.34, 0.14), // L wrist
+            lm(16, 0.66, 0.14), // R wrist
+            lm(23, 0.42, 0.60), // L hip
+            lm(24, 0.58, 0.60), // R hip
+            lm(25, 0.43, 0.77), // L knee
+            lm(26, 0.57, 0.77), // R knee
+            lm(27, 0.43, 0.92), // L ankle
+            lm(28, 0.57, 0.92), // R ankle
+          ],
+          const ['shoulders', 'elbows'],
+          <String, double>{
+            'left_elbow': good ? 68.0 : 142.0,
+            'right_shoulder': good ? 46.0 : 112.0,
+          },
+        ),
+      ExerciseType.pushUps => (
+          [
+            lm(11, 0.28, good ? 0.56 : 0.48), // L shoulder
+            lm(12, 0.31, good ? 0.54 : 0.46), // R shoulder
+            lm(13, 0.24, good ? 0.68 : 0.62), // L elbow
+            lm(14, 0.27, good ? 0.66 : 0.60), // R elbow
+            lm(15, 0.22, 0.80), // L wrist
+            lm(16, 0.25, 0.78), // R wrist
+            lm(23, 0.52, good ? 0.60 : 0.72), // L hip (sagging if bad)
+            lm(24, 0.54, good ? 0.58 : 0.70), // R hip
+            lm(25, 0.70, 0.66), // L knee
+            lm(26, 0.72, 0.64), // R knee
+            lm(
+              27,
+              outOfFrame ? 0.99 : 0.86,
+              0.72,
+              visibility: outOfFrame ? 0.25 : 0.99,
+            ), // L ankle
+            lm(28, 0.88, 0.70), // R ankle
+          ],
+          const ['elbows', 'body_line'],
+          <String, double>{
+            'left_elbow': good ? 89.0 : 128.0,
+            'body_line': good ? 176.0 : 141.0,
+          },
+        ),
+      ExerciseType.squats => (
+          [
+            lm(11, 0.42, 0.28), // L shoulder
+            lm(12, 0.58, 0.28), // R shoulder
+            lm(13, 0.34, 0.40), // L elbow
+            lm(14, 0.66, 0.40), // R elbow
+            lm(15, 0.38, 0.48), // L wrist
+            lm(16, 0.62, 0.48), // R wrist
+            lm(23, 0.43, good ? 0.58 : 0.50), // L hip
+            lm(24, 0.57, good ? 0.58 : 0.50), // R hip
+            lm(
+              25,
+              good ? 0.36 : 0.44,
+              outOfFrame ? 0.985 : 0.74,
+              visibility: outOfFrame ? 0.35 : 0.99,
+            ), // L knee
+            lm(26, good ? 0.64 : 0.56, 0.74), // R knee
+            lm(27, 0.40, 0.90), // L ankle
+            lm(28, 0.60, 0.90), // R ankle
+          ],
+          const ['hips', 'knees'],
+          <String, double>{
+            'left_knee': good ? 92.0 : 134.0,
+            'left_hip': good ? 86.0 : 58.0,
+          },
+        ),
+      ExerciseType.curls => (
+          [
+            lm(11, 0.40, 0.28), // L shoulder
+            lm(12, 0.60, 0.28), // R shoulder
+            lm(
+              13,
+              outOfFrame ? 0.015 : 0.35,
+              0.47,
+              visibility: outOfFrame ? 0.3 : 0.99,
+            ), // L elbow
+            lm(14, 0.65, 0.47), // R elbow
+            lm(15, 0.37, good ? 0.30 : 0.56), // L wrist
+            lm(16, 0.63, good ? 0.30 : 0.56), // R wrist
+            lm(23, 0.42, 0.56), // L hip
+            lm(24, 0.58, 0.56), // R hip
+            lm(25, 0.42, 0.75), // L knee
+            lm(26, 0.58, 0.75), // R knee
+            lm(27, 0.42, 0.92), // L ankle
+            lm(28, 0.58, 0.92), // R ankle
+          ],
+          const ['shoulders', 'elbows', 'wrists'],
+          <String, double>{
+            'left_elbow': good ? 42.0 : 148.0,
+          },
+        ),
+    };
+
+    final rawResult = PoseResult(
+      sessionId: 'demo-session',
+      frameId: 1,
+      modeUsed: 'DEMO',
+      clientTsMs: 0,
+      inferenceMs: 0,
+      payloadBytes: 0,
+      poseDetected: true,
+      landmarks: landmarks,
+      highlightSegments: const [],
+      reps: good ? 5 : 4,
+      errors: good ? 0 : 1,
+      state: outOfFrame
+          ? 'OUT_OF_FRAME'
+          : (good ? 'GOOD_FORM' : 'FORM_ERROR'),
+      feedback: outOfFrame
+          ? framingAlertText
+          : (good ? 'Postura corretta' : 'Correggi la postura'),
+      isGoodForm: good,
+      isBodyInFrame: !outOfFrame,
+      activeJoints: activeJoints,
+      angles: angles,
+    );
+    return rawResult;
   }
 
   void setLoginMode(bool isLogin) {
@@ -471,6 +706,9 @@ class WorkoutViewModel extends ChangeNotifier {
         _clearInFlightFlag();
         final nowMs = DateTime.now().millisecondsSinceEpoch;
         final rtt = math.max(0, nowMs - result.clientTsMs).toDouble();
+        final inFrame = checkBodyInFrame(result, selectedExerciseType);
+        _isBodyInFrame = inFrame;
+        _framingWarningMessage = inFrame ? null : framingAlertText;
         _lastPoseResult = result;
         _activeModeUsed = result.modeUsed;
         _lastRttMs = rtt;
@@ -538,6 +776,8 @@ class WorkoutViewModel extends ChangeNotifier {
     _liveErrors = 0;
     _liveState = 'IDLE';
     _liveFeedback = '';
+    _isBodyInFrame = true;
+    _framingWarningMessage = null;
   }
 
   String _formatCameraError(CameraException e) {

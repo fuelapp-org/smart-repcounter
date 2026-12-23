@@ -674,11 +674,20 @@ def create_app() -> FastAPI:
         authorization: Optional[str] = Header(default=None),
     ) -> dict[str, Any]:
         """Analyze an uploaded workout video through the shared MediaPipe + FSM pipeline."""
+        logger.info(
+            "[VIDEO <-] POST /api/analyze-video file=%s exercise=%s target=%s has_auth=%s",
+            file.filename,
+            exercise,
+            target,
+            bool(authorization),
+        )
         if not authorization or not authorization.lower().startswith("bearer "):
+            logger.warning("[VIDEO ->] 401 Authorization header mancante o invalido")
             raise HTTPException(status_code=401, detail="Missing or invalid Authorization header.")
         token = authorization.split(" ", 1)[1].strip()
         uid = await asyncio.to_thread(verify_user_token, token)
         if not uid:
+            logger.warning("[VIDEO ->] 401 Token Firebase invalido o scaduto")
             raise HTTPException(status_code=401, detail="Unauthorized: invalid or expired Firebase ID token.")
 
         try:
@@ -835,6 +844,20 @@ def create_app() -> FastAPI:
         else:
             detail = "Nessuna ripetizione rilevata nel video."
 
+        logger.info(
+            "[VIDEO ->] saved=%s session_id=%s exercise=%s reps=%d errors=%d "
+            "frames=%d proc_s=%.2f avg_inf_ms=%.1f error_events=%d detail=%s",
+            saved,
+            session_id,
+            summary["exercise"],
+            summary["reps"],
+            summary["errors"],
+            analysis["frames_analyzed"],
+            analysis["processing_time_sec"],
+            summary["avg_inference_ms"],
+            len(analysis["error_events"]),
+            detail,
+        )
         return {
             "saved": saved,
             "session_id": session_id,

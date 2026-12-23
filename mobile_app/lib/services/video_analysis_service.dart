@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../utils/constants.dart';
@@ -141,6 +142,11 @@ class VideoAnalysisService {
         ? baseUrl.substring(0, baseUrl.length - 1)
         : baseUrl;
     final endpoint = Uri.parse('$cleanBase/api/analyze-video');
+    final fileSizeKb = (await videoFile.length()) / 1024.0;
+    debugPrint(
+      '[VIDEO ->] POST $endpoint exercise=$exercise target=$target '
+      'file_kb=${fileSizeKb.toStringAsFixed(1)} token_len=${token.length}',
+    );
 
     final request = http.MultipartRequest('POST', endpoint)
       ..headers['Authorization'] = 'Bearer $token'
@@ -156,6 +162,12 @@ class VideoAnalysisService {
         );
     final responseBody = await streamedResponse.stream.bytesToString();
     stopwatch.stop();
+    final roundtripSec = stopwatch.elapsedMilliseconds / 1000.0;
+
+    debugPrint(
+      '[VIDEO <-] HTTP ${streamedResponse.statusCode} '
+      'roundtrip=${roundtripSec.toStringAsFixed(2)}s body=$responseBody',
+    );
 
     if (streamedResponse.statusCode < 200 ||
         streamedResponse.statusCode >= 300) {
@@ -172,7 +184,7 @@ class VideoAnalysisService {
     final decoded = jsonDecode(responseBody) as Map<String, dynamic>;
     return VideoAnalysisResult.fromJson(
       decoded,
-      totalRoundtripSec: stopwatch.elapsedMilliseconds / 1000.0,
+      totalRoundtripSec: roundtripSec,
     );
   }
 }

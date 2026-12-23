@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:web_socket_channel/io.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
@@ -55,17 +56,20 @@ class WebSocketService {
     final channel = IOWebSocketChannel(socket);
     _channel = channel;
     _isConnected = true;
+    debugPrint('[WS] Connesso a $uri');
 
     _subscription = channel.stream.listen(
       _handleIncomingMessage,
       onError: (Object error) {
         _isConnected = false;
+        debugPrint('[WS] Errore stream: $error');
         if (!_eventsController.isClosed) {
           _eventsController.add(WsDisconnectedEvent(error.toString()));
         }
       },
       onDone: () {
         _isConnected = false;
+        debugPrint('[WS] Connessione chiusa (onDone)');
         if (!_eventsController.isClosed) {
           _eventsController.add(const WsDisconnectedEvent());
         }
@@ -86,22 +90,28 @@ class WebSocketService {
         case 'result':
           _eventsController.add(WsResultEvent(PoseResult.fromJson(decoded)));
         case 'pong':
+          debugPrint('[WS <-] pong mode=${decoded['mode_used']}');
           _eventsController.add(WsPongEvent(WsPongMessage.fromJson(decoded)));
         case 'reset_ok':
+          debugPrint('[WS <-] reset_ok session_id=${decoded['session_id']}');
           _eventsController.add(
             WsResetOkEvent((decoded['session_id'] as String?) ?? ''),
           );
         case 'session_ack':
+          debugPrint('[WS <-] session_ack $decoded');
           _eventsController.add(
             WsSessionAckEvent(WsSessionAckMessage.fromJson(decoded)),
           );
         case 'summary':
+          debugPrint('[WS <-] summary $decoded');
           _eventsController.add(
             WsSummaryEvent(WsSummaryMessage.fromJson(decoded)),
           );
         case 'error':
+          debugPrint('[WS <-] error $decoded');
           _eventsController.add(WsErrorEvent(WsErrorMessage.fromJson(decoded)));
         default:
+          debugPrint('[WS <-] unknown: $decoded');
           break;
       }
     } catch (e) {
@@ -147,14 +157,17 @@ class WebSocketService {
 
   /// Invia un `ping` per misurare l'RTT puro di rete.
   void sendPing({int? timestampMs}) {
+    final ts = timestampMs ?? DateTime.now().millisecondsSinceEpoch;
+    debugPrint('[WS ->] ping timestamp_ms=$ts');
     _sendJson({
       'type': 'ping',
-      'timestamp_ms': timestampMs ?? DateTime.now().millisecondsSinceEpoch,
+      'timestamp_ms': ts,
     });
   }
 
   /// Azzera lo stato FSM e lo smoothing lato backend per la sessione corrente.
   void sendReset(String sessionId) {
+    debugPrint('[WS ->] reset session_id=$sessionId');
     _sendJson({'type': 'reset', 'session_id': sessionId});
   }
 
@@ -164,6 +177,11 @@ class WebSocketService {
     required String? token,
     required String target,
   }) {
+    final hasToken = token != null && token.isNotEmpty;
+    debugPrint(
+      '[WS ->] start exercise=$exercise target=$target '
+      'token_present=$hasToken token_len=${token?.length ?? 0}',
+    );
     _sendJson({
       'action': 'start',
       'exercise': exercise,
@@ -174,19 +192,23 @@ class WebSocketService {
 
   /// Segnala al backend che la sessione è in pausa.
   void sendPauseSession(String sessionId, {int? timestampMs}) {
+    final ts = timestampMs ?? DateTime.now().millisecondsSinceEpoch;
+    debugPrint('[WS ->] pause session_id=$sessionId timestamp_ms=$ts');
     _sendJson({
       'action': 'pause',
       'type': 'pause',
       'session_id': sessionId,
-      'timestamp_ms': timestampMs ?? DateTime.now().millisecondsSinceEpoch,
+      'timestamp_ms': ts,
     });
   }
 
   /// Invia il segnale di chiusura `stop` con `avg_rtt_ms` per il salvataggio Edge → Cloud.
   void sendStopSession({required double avgRttMs}) {
+    final rtt = double.parse(avgRttMs.toStringAsFixed(2));
+    debugPrint('[WS ->] stop avg_rtt_ms=$rtt');
     _sendJson({
       'action': 'stop',
-      'avg_rtt_ms': double.parse(avgRttMs.toStringAsFixed(2)),
+      'avg_rtt_ms': rtt,
     });
   }
 

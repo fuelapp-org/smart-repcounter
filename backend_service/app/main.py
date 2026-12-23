@@ -201,6 +201,7 @@ def create_app() -> FastAPI:
         """Primary real-time WebSocket endpoint with optional JWT start/stop summary flow."""
         await websocket.accept()
         state = websocket.app.state
+        logger.info("[WS] Client connesso: %s (mode=%s)", websocket.client, state.mode_label)
 
         ws_uid: Optional[str] = None
         ws_exercise: str = "squats"
@@ -326,8 +327,16 @@ def create_app() -> FastAPI:
 
                 if msg_action == "start":
                     token = str(data.get("token") or "").strip()
+                    logger.info(
+                        "[WS <-] start exercise=%s target=%s token_present=%s token_len=%d",
+                        data.get("exercise"),
+                        data.get("target"),
+                        bool(token),
+                        len(token),
+                    )
                     uid = await asyncio.to_thread(verify_user_token, token)
                     if not uid:
+                        logger.warning("[WS ->] 1008 Unauthorized (token mancante o invalido)")
                         await websocket.send_json({"type": "error", "code": "unauthorized", "message": "Unauthorized"})
                         await websocket.close(code=1008)
                         return
@@ -367,6 +376,7 @@ def create_app() -> FastAPI:
                     continue
 
                 if msg_action == "pause":
+                    logger.info("[WS <-] pause session_id=%s", raw_session_id or ws_session_id or "")
                     await websocket.send_json(
                         {
                             "type": "session_ack",
@@ -379,6 +389,14 @@ def create_app() -> FastAPI:
                     continue
 
                 if msg_action == "stop":
+                    logger.info(
+                        "[WS <-] stop uid=%s exercise=%s reps=%d errors=%d avg_rtt_ms=%s",
+                        ws_uid,
+                        ws_exercise,
+                        ws_reps,
+                        ws_errors,
+                        data.get("avg_rtt_ms"),
+                    )
                     duration_sec = (
                         round(max(0.0, time.monotonic() - ws_started_at), 2)
                         if ws_started_at is not None
@@ -426,6 +444,14 @@ def create_app() -> FastAPI:
                         session_id=saved_session_id,
                         summary=summary_data,
                         detail=detail,
+                    )
+                    logger.info(
+                        "[WS ->] summary saved=%s session_id=%s reps=%d errors=%d detail=%s",
+                        saved,
+                        saved_session_id,
+                        ws_reps,
+                        ws_errors,
+                        detail,
                     )
                     await websocket.send_json(msg.model_dump(mode="json"))
 

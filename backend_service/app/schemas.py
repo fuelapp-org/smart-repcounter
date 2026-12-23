@@ -6,7 +6,7 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-ExerciseType = Literal["squats", "curl", "push_ups"]
+ExerciseType = Literal["squats", "curl", "push_ups", "pull_ups"]
 ModeType = Literal["EDGE", "CLOUD", "AUTO"]
 NodeModeType = Literal["EDGE", "CLOUD"]
 ImageFormatType = Literal["jpeg", "webp"]
@@ -32,6 +32,10 @@ _EXERCISE_ALIASES: dict[str, ExerciseType] = {
     "push_up": "push_ups",
     "pushups": "push_ups",
     "pushup": "push_ups",
+    "pull_ups": "pull_ups",
+    "pull_up": "pull_ups",
+    "pullups": "pull_ups",
+    "pullup": "pull_ups",
 }
 
 

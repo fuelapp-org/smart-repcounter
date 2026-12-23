@@ -96,6 +96,11 @@ def apply_orientation(
     is_mirrored: bool = False,
 ) -> np.ndarray:
     """Rotate and optionally mirror a decoded frame so MediaPipe sees an upright image."""
+    if rotation_deg == 0 and not is_mirrored:
+        return frame_bgr
+    if cv2 is None:
+        raise PoseBackendUnavailableError("opencv-python-headless non installato.")
+
     out = frame_bgr
     if rotation_deg == 90:
         out = cv2.rotate(out, cv2.ROTATE_90_CLOCKWISE)
@@ -287,15 +292,16 @@ class PosePipeline:
             state.last_seen = now
             return smoothed
 
-    def estimate_pose_from_bytes(
+    def estimate_pose_from_bytes_timed(
         self,
         session_id: str,
         image_bytes: bytes,
         *,
         rotation_deg: RotationType = 0,
         is_mirrored: bool = False,
-    ) -> list[Landmark]:
-        """Decode JPEG/WebP bytes, orient upright, run MediaPipe Pose, and smooth landmarks."""
+    ) -> tuple[list[Landmark], float, float]:
+        """Decode JPEG/WebP bytes, run MediaPipe Pose, and return (landmarks, decode_ms, pose_ms)."""
+        t0 = time.perf_counter()
         frame_bgr = decode_image_bytes(
             image_bytes,
             rotation_deg=rotation_deg,
@@ -306,12 +312,15 @@ class PosePipeline:
 
         frame_rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
         frame_rgb.flags.writeable = False
+        decode_ms = round((time.perf_counter() - t0) * 1000.0, 2)
 
+        t1 = time.perf_counter()
         with self._pose_lock:
             results = self._pose.process(frame_rgb)
+        pose_ms = round((time.perf_counter() - t1) * 1000.0, 2)
 
         if not results.pose_landmarks or not results.pose_landmarks.landmark:
-            return []
+            return [], decode_ms, pose_ms
 
         raw_landmarks = [
             Landmark(
@@ -323,7 +332,24 @@ class PosePipeline:
             )
             for idx, lm in enumerate(results.pose_landmarks.landmark)
         ]
-        return self.smooth_landmarks(session_id, raw_landmarks)
+        return self.smooth_landmarks(session_id, raw_landmarks), decode_ms, pose_ms
+
+    def estimate_pose_from_bytes(
+        self,
+        session_id: str,
+        image_bytes: bytes,
+        *,
+        rotation_deg: RotationType = 0,
+        is_mirrored: bool = False,
+    ) -> list[Landmark]:
+        """Decode JPEG/WebP bytes, orient upright, run MediaPipe Pose, and smooth landmarks."""
+        landmarks, _, _ = self.estimate_pose_from_bytes_timed(
+            session_id,
+            image_bytes,
+            rotation_deg=rotation_deg,
+            is_mirrored=is_mirrored,
+        )
+        return landmarks
 
     def reset_session(self, session_id: str) -> None:
         with self._smoother_lock:

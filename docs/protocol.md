@@ -128,11 +128,11 @@ Calcolo latenza lato client:
 | `inference_ms` | `float` | Tempo server (decode + MediaPipe + FSM) in ms |
 | `payload_bytes` | `int` | Dimensione in byte del messaggio ricevuto |
 | `pose_detected` | `bool` | `true` se MediaPipe ha rilevato una persona |
-| `landmarks` | `array` | Indici MediaPipe `0–32`, coordinate `x,y ∈ [0,1]`, `visibility ∈ [0,1]` |
+| `landmarks` | `array` | I 12 landmark corporei usati dallo scheletro (spalle, gomiti, polsi, anche, ginocchia, caviglie), coordinate `x,y ∈ [0,1]`, `visibility ∈ [0,1]` |
 | `highlight_segments` | `array` | Segmenti da colorare (`severity`: `"info" \| "warning" \| "error"`) |
 | `reps` | `int` | Conteggio cumulativo ripetizioni nella sessione |
 | `errors` | `int` | Conteggio cumulativo errori tecnici nella sessione |
-| `state` | `string` | Stato corrente FSM (es. `IDLE`, `STANDING`, `DESCENDING`, `BOTTOM`, `ASCENDING`) |
+| `state` | `string` | Stato corrente FSM (per le trazioni: `IDLE`, `HANGING`, `PULLING`, `TOP`, `LOWERING`) |
 | `feedback` | `string` | Messaggio sintetico in italiano mostrabile a schermo |
 
 ### 4.2 `pong`
@@ -223,20 +223,18 @@ Risposta `200 OK`:
 
 ---
 
-## 6. ID esercizi (stato attuale backend)
+## 6. ID esercizi supportati dal backend
 
 Implementati nella FSM del backend (`backend_service/app/fsm_exercises.py`):
 - `squats` (alias: `squat`) — già presente in `mobile_app`
 - `push_ups` (alias: `push_up`, `pushups`, `pushup`) — già presente in `mobile_app`
 - `curl` (alias: `curls`, `bicep_curl`, `bicep_curls`)
-
-Non ancora implementato (restituisce `error` con codice `unsupported_exercise`):
-- `pull_ups` *(presente in `mobile_app`, da aggiungere in fase successiva)*
+- `pull_ups` (alias: `pull_up`, `pullups`, `pullup`) — conta una ripetizione dopo la posizione appesa, flessione del gomito a `≤90°` e ritorno a `≥150°`.
 
 ---
 
-## 7. Punti aperti da confermare con il compagno
+## 7. Note
 
-1. **Coppia esercizi v1:** confermare se tenere `squats` + `curl` (aggiungendo `curl` in `workout_viewmodel.dart`) oppure partire da `squats` + `push_ups`.
-2. **Pre-processing frame su Flutter:** confermare che `mobile_app` convertirà `CameraImage` in JPEG (~640px) passando `rotation_deg` e `is_mirrored` prima di inviare su `WS /ws/analyze`.
-3. **Inizio benchmark:** decidere se usare da subito JSON + Base64 (più semplice da debuggare) oppure prevedere in fase 2 il trasporto binario JPEG per confrontare banda e latenza.
+Per ridurre il payload in uscita, il backend restituisce solo i landmark corporei usati per disegnare lo scheletro; usa comunque tutti i landmark MediaPipe internamente all'analisi.
+
+Il client continua a convertire `CameraImage` in JPEG (~640px) e a inviare `rotation_deg` e `is_mirrored` prima di inviare su `WS /ws/analyze`. Il trasporto binario JPEG può essere valutato in una fase successiva per confrontare banda e latenza con JSON + Base64.

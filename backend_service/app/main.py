@@ -743,15 +743,45 @@ def create_app() -> FastAPI:
                 if fps <= 0 or fps > 240:
                     fps = 30.0
                 frame_count = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+                orig_w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH) or 0)
+                orig_h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT) or 0)
                 duration_sec = round(frame_count / fps, 2) if frame_count > 0 else 0.0
+
+                # Campiona a ~15 fps e ridimensiona a max 640px per velocizzare l'analisi (2x-6x piu rapido).
+                target_fps = 15.0
+                frame_step = max(1, int(round(fps / target_fps)))
+                max_side = 640
+                logger.info(
+                    "[VIDEO] Start %dx%d fps=%.1f total_frames=%d dur=%.1fs step=%d",
+                    orig_w,
+                    orig_h,
+                    fps,
+                    frame_count,
+                    duration_sec,
+                    frame_step,
+                )
 
                 frame_idx = 0
                 while True:
                     ok, frame_bgr = cap.read()
                     if not ok:
                         break
-                    time_sec = round(frame_idx / fps, 1)
+                    cur_idx = frame_idx
                     frame_idx += 1
+                    if cur_idx % frame_step != 0:
+                        continue
+
+                    h, w = frame_bgr.shape[:2]
+                    long_side = max(h, w)
+                    if long_side > max_side:
+                        scale = max_side / float(long_side)
+                        frame_bgr = cv2.resize(
+                            frame_bgr,
+                            (max(1, int(w * scale)), max(1, int(h * scale))),
+                            interpolation=cv2.INTER_AREA,
+                        )
+
+                    time_sec = round(cur_idx / fps, 1)
 
                     t_inf = time.perf_counter()
                     landmarks, _ = state.pipeline.estimate_pose_from_bgr(temp_session_id, frame_bgr)
@@ -760,6 +790,17 @@ def create_app() -> FastAPI:
 
                     frames_analyzed += 1
                     inference_samples.append(inf_ms)
+
+                    if frames_analyzed % 30 == 0:
+                        logger.info(
+                            "[VIDEO] progress analyzed=%d raw=%d/%d reps=%d errors=%d elapsed=%.1fs",
+                            frames_analyzed,
+                            cur_idx + 1,
+                            frame_count,
+                            reps,
+                            errors,
+                            time.perf_counter() - t_start,
+                        )
 
                     if output.reps > reps:
                         reps = output.reps
@@ -785,8 +826,8 @@ def create_app() -> FastAPI:
                                 error_events.append({"time_sec": time_sec, "error": "form_error"})
                                 last_error_ts_by_label["form_error"] = time_sec
 
-                if duration_sec <= 0.0 and frames_analyzed > 0:
-                    duration_sec = round(frames_analyzed / fps, 2)
+                if duration_sec <= 0.0 and frame_idx > 0:
+                    duration_sec = round(frame_idx / fps, 2)
             finally:
                 cap.release()
                 state.sessions.reset_session(temp_session_id)

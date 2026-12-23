@@ -43,7 +43,7 @@ class ExercisesView extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'Seleziona l\'attività per aprire l\'anteprima fotocamera (mockup).',
+          'Seleziona l\'attività per avviare la sessione con fotocamera.',
           style: textTheme.bodyMedium?.copyWith(
             color: colorScheme.onSurfaceVariant,
           ),

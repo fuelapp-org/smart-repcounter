@@ -1,11 +1,17 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'firebase_options.dart';
 import 'viewmodels/workout_viewmodel.dart';
 import 'views/auth_view.dart';
 import 'views/home_view.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   runApp(const SmartRepCounterApp());
 }
 
@@ -24,7 +30,7 @@ class SmartRepCounterApp extends StatelessWidget {
         ),
         home: Consumer<WorkoutViewModel>(
           builder: (_, vm, _) {
-            return vm.isDemoAuth ? const HomeView() : const AuthView();
+            return vm.isAuthenticated ? const HomeView() : const AuthView();
           },
         ),
       ),

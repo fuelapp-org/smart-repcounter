@@ -5,16 +5,20 @@ class AppConstants {
   /// URL WebSocket di default per il nodo Edge locale visto dall'emulatore Android.
   /// Su dispositivo fisico usa `ws://<IP_PC>:8080/ws/analyze`.
   /// Su Google Cloud Run usa `wss://<SERVICE_URL>/ws/analyze`.
-  static const String defaultEdgeWsUrl = 'ws://10.0.2.2:8080/ws/analyze';
+  static const String defaultEdgeWsUrl = 'ws://172.20.10.2:8080/ws/analyze';
 
   /// Modalità richiesta di default (`EDGE`, `CLOUD` o `AUTO`).
   static const String defaultMode = 'AUTO';
 
+  /// Risoluzione massima del frame inviato in WebSocket (480x640 portrait).
+  static const int maxFrameWidth = 480;
+  static const int maxFrameHeight = 640;
+
   /// Lato lungo massimo del frame inviato al backend (allineato a docs/protocol.md).
   static const int maxFrameLongSide = 640;
 
-  /// Qualità compressione JPEG (70–80 consigliato da docs/protocol.md).
-  static const int jpegQuality = 75;
+  /// Qualità compressione JPEG (70–75% per ridurre payload e RTT).
+  static const int jpegQuality = 72;
 
   /// Timeout per connessione iniziale e singola richiesta frame.
   static const Duration wsConnectTimeout = Duration(seconds: 5);

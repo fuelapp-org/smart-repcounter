@@ -16,7 +16,7 @@ PoseResult _makeResult({
   return PoseResult(
     sessionId: 'test-sess',
     frameId: 1,
-    modeUsed: 'DEMO',
+    modeUsed: 'EDGE',
     clientTsMs: 0,
     inferenceMs: 0,
     payloadBytes: 0,

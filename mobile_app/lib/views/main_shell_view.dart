@@ -17,15 +17,6 @@ class MainShellView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(title),
-        actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: 12),
-            child: Chip(
-              label: Text('Demo'),
-              visualDensity: VisualDensity.compact,
-            ),
-          ),
-        ],
       ),
       body: vm.selectedTabIndex == 0
           ? const ExercisesView()
@@ -43,8 +34,8 @@ class MainShellView extends StatelessWidget {
             label: 'Stats & Profilo',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.login),
-            label: 'Login / Demo',
+            icon: Icon(Icons.logout),
+            label: 'Esci',
           ),
         ],
       ),

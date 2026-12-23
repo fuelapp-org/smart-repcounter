@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../viewmodels/workout_viewmodel.dart';
 
-/// Schermata mockup di Login / Registrazione con bypass demo.
+/// Schermata di Login / Registrazione reale con Firebase Auth (Email/Password + Google).
 class AuthView extends StatefulWidget {
   const AuthView({super.key});
 
@@ -15,6 +15,7 @@ class _AuthViewState extends State<AuthView> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  bool _obscurePassword = true;
 
   @override
   void dispose() {
@@ -24,11 +25,23 @@ class _AuthViewState extends State<AuthView> {
     super.dispose();
   }
 
-  void _submitDemo(WorkoutViewModel vm) {
-    vm.enterDemoMode(
-      name: vm.isLoginMode ? null : _nameController.text,
-      email: _emailController.text,
-    );
+  Future<void> _submitEmail(WorkoutViewModel vm) async {
+    if (vm.isLoginMode) {
+      await vm.signInWithEmail(
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
+    } else {
+      await vm.signUpWithEmail(
+        name: _nameController.text,
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
+    }
+  }
+
+  Future<void> _submitResetPassword(WorkoutViewModel vm) async {
+    await vm.sendPasswordReset(_emailController.text);
   }
 
   @override
@@ -60,18 +73,6 @@ class _AuthViewState extends State<AuthView> {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Center(
-                    child: Chip(
-                      avatar: Icon(
-                        Icons.science_outlined,
-                        size: 16,
-                        color: colorScheme.primary,
-                      ),
-                      label: const Text('Demo mockup'),
-                      visualDensity: VisualDensity.compact,
-                    ),
-                  ),
                   const SizedBox(height: 28),
                   SegmentedButton<bool>(
                     segments: const [
@@ -87,9 +88,9 @@ class _AuthViewState extends State<AuthView> {
                       ),
                     ],
                     selected: {vm.isLoginMode},
-                    onSelectionChanged: (selection) {
-                      vm.setLoginMode(selection.first);
-                    },
+                    onSelectionChanged: vm.isAuthLoading
+                        ? null
+                        : (selection) => vm.setLoginMode(selection.first),
                   ),
                   const SizedBox(height: 24),
                   Card(
@@ -98,10 +99,44 @@ class _AuthViewState extends State<AuthView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          if (vm.authError != null) ...[
+                            Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: colorScheme.errorContainer,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                vm.authError!,
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.onErrorContainer,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                          ],
+                          if (vm.authMessage != null) ...[
+                            Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: Colors.green.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                vm.authMessage!,
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: Colors.green.shade800,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                          ],
                           if (!vm.isLoginMode) ...[
                             TextField(
                               controller: _nameController,
+                              enabled: !vm.isAuthLoading,
                               textCapitalization: TextCapitalization.words,
+                              onChanged: (_) => vm.clearAuthMessages(),
                               decoration: const InputDecoration(
                                 labelText: 'Nome',
                                 prefixIcon: Icon(Icons.person_outline),
@@ -112,7 +147,9 @@ class _AuthViewState extends State<AuthView> {
                           ],
                           TextField(
                             controller: _emailController,
+                            enabled: !vm.isAuthLoading,
                             keyboardType: TextInputType.emailAddress,
+                            onChanged: (_) => vm.clearAuthMessages(),
                             decoration: const InputDecoration(
                               labelText: 'Email',
                               prefixIcon: Icon(Icons.email_outlined),
@@ -122,29 +159,79 @@ class _AuthViewState extends State<AuthView> {
                           const SizedBox(height: 16),
                           TextField(
                             controller: _passwordController,
-                            obscureText: true,
-                            decoration: const InputDecoration(
+                            enabled: !vm.isAuthLoading,
+                            obscureText: _obscurePassword,
+                            onChanged: (_) => vm.clearAuthMessages(),
+                            onSubmitted: (_) => _submitEmail(vm),
+                            decoration: InputDecoration(
                               labelText: 'Password',
-                              prefixIcon: Icon(Icons.lock_outline),
-                              border: OutlineInputBorder(),
+                              prefixIcon: const Icon(Icons.lock_outline),
+                              suffixIcon: IconButton(
+                                onPressed: () => setState(
+                                  () => _obscurePassword = !_obscurePassword,
+                                ),
+                                icon: Icon(
+                                  _obscurePassword
+                                      ? Icons.visibility_outlined
+                                      : Icons.visibility_off_outlined,
+                                ),
+                              ),
+                              border: const OutlineInputBorder(),
                             ),
                           ),
-                          const SizedBox(height: 20),
+                          if (vm.isLoginMode) ...[
+                            const SizedBox(height: 4),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton(
+                                onPressed: vm.isAuthLoading
+                                    ? null
+                                    : () => _submitResetPassword(vm),
+                                child: const Text('Password dimenticata?'),
+                              ),
+                            ),
+                          ] else
+                            const SizedBox(height: 20),
                           FilledButton(
-                            onPressed: () => _submitDemo(vm),
-                            child: Text(
-                              vm.isLoginMode
-                                  ? 'Accedi (Demo)'
-                                  : 'Registrati (Demo)',
-                            ),
+                            onPressed: vm.isAuthLoading
+                                ? null
+                                : () => _submitEmail(vm),
+                            child: vm.isAuthLoading
+                                ? const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : Text(
+                                    vm.isLoginMode ? 'Accedi' : 'Registrati',
+                                  ),
                           ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Accesso fittizio: nessun backend o Firebase collegato.',
-                            textAlign: TextAlign.center,
-                            style: textTheme.bodySmall?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
+                          const SizedBox(height: 16),
+                          Row(
+                            children: [
+                              const Expanded(child: Divider()),
+                              Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 12),
+                                child: Text(
+                                  'oppure',
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                              const Expanded(child: Divider()),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          OutlinedButton.icon(
+                            onPressed: vm.isAuthLoading
+                                ? null
+                                : vm.signInWithGoogle,
+                            icon: const Icon(Icons.g_mobiledata, size: 28),
+                            label: const Text('Accedi con Google'),
                           ),
                         ],
                       ),

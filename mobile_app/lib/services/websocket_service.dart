@@ -91,6 +91,10 @@ class WebSocketService {
           _eventsController.add(
             WsResetOkEvent((decoded['session_id'] as String?) ?? ''),
           );
+        case 'session_ack':
+          _eventsController.add(
+            WsSessionAckEvent(WsSessionAckMessage.fromJson(decoded)),
+          );
         case 'error':
           _eventsController.add(WsErrorEvent(WsErrorMessage.fromJson(decoded)));
         default:
@@ -147,9 +151,38 @@ class WebSocketService {
 
   /// Azzera lo stato FSM e lo smoothing lato backend per la sessione corrente.
   void sendReset(String sessionId) {
+    _sendJson({'type': 'reset', 'session_id': sessionId});
+  }
+
+  /// Segnala al backend l'inizio (o la ripresa) della sessione.
+  void sendStartSession({
+    required String sessionId,
+    String? exercise,
+    int? timestampMs,
+  }) {
     _sendJson({
-      'type': 'reset',
+      'type': 'start',
       'session_id': sessionId,
+      if (exercise != null && exercise.isNotEmpty) 'exercise': exercise,
+      'timestamp_ms': timestampMs ?? DateTime.now().millisecondsSinceEpoch,
+    });
+  }
+
+  /// Segnala al backend che la sessione è in pausa.
+  void sendPauseSession(String sessionId, {int? timestampMs}) {
+    _sendJson({
+      'type': 'pause',
+      'session_id': sessionId,
+      'timestamp_ms': timestampMs ?? DateTime.now().millisecondsSinceEpoch,
+    });
+  }
+
+  /// Segnala al backend la fine della sessione (permette pulizia stato server).
+  void sendEndSession(String sessionId, {int? timestampMs}) {
+    _sendJson({
+      'type': 'end',
+      'session_id': sessionId,
+      'timestamp_ms': timestampMs ?? DateTime.now().millisecondsSinceEpoch,
     });
   }
 

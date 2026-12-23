@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "503374943797",
+    "project_id": "smart-repcounter",
+    "storage_bucket": "smart-repcounter.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:503374943797:android:358951bd81e43f6742437c",
+        "android_client_info": {
+          "package_name": "com.example.mobile_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "503374943797-lsrb87afqj8s4e282agpee1qr8qk9eok.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.mobile_app",
+            "certificate_hash": "5c05bf53df8c1cd932e4ba07cbbc067e0373f189"
+          }
+        },
+        {
+          "client_id": "503374943797-jnu2q9e7egr6gqs2lmnunq4053l8qrt1.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBIH8eU_9dD5fVDcqeut9xrSd9Id9-Ur6Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "503374943797-jnu2q9e7egr6gqs2lmnunq4053l8qrt1.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

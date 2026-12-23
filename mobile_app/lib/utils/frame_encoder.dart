@@ -16,7 +16,8 @@ class RawFramePayload {
     required this.planes,
     required this.bytesPerRow,
     required this.bytesPerPixel,
-    required this.maxLongSide,
+    required this.maxWidth,
+    required this.maxHeight,
     required this.jpegQuality,
   });
 
@@ -26,12 +27,14 @@ class RawFramePayload {
   final List<Uint8List> planes;
   final List<int> bytesPerRow;
   final List<int?> bytesPerPixel;
-  final int maxLongSide;
+  final int maxWidth;
+  final int maxHeight;
   final int jpegQuality;
 
   factory RawFramePayload.fromCameraImage(
     CameraImage image, {
-    int maxLongSide = AppConstants.maxFrameLongSide,
+    int maxWidth = AppConstants.maxFrameWidth,
+    int maxHeight = AppConstants.maxFrameHeight,
     int jpegQuality = AppConstants.jpegQuality,
   }) {
     return RawFramePayload(
@@ -46,22 +49,26 @@ class RawFramePayload {
       bytesPerPixel: image.planes
           .map((plane) => plane.bytesPerPixel)
           .toList(growable: false),
-      maxLongSide: maxLongSide,
+      maxWidth: maxWidth,
+      maxHeight: maxHeight,
       jpegQuality: jpegQuality,
     );
   }
 }
 
 /// Converte un `CameraImage` (YUV420 / NV21 / BGRA8888) in JPEG ridimensionato
+/// entro `480x640` (o `640x480` se il sensore è landscape prima della rotazione)
 /// eseguendo il lavoro pesante fuori dal main UI thread.
 Future<Uint8List?> encodeCameraImageToJpeg(
   CameraImage image, {
-  int maxLongSide = AppConstants.maxFrameLongSide,
+  int maxWidth = AppConstants.maxFrameWidth,
+  int maxHeight = AppConstants.maxFrameHeight,
   int jpegQuality = AppConstants.jpegQuality,
 }) {
   final payload = RawFramePayload.fromCameraImage(
     image,
-    maxLongSide: maxLongSide,
+    maxWidth: maxWidth,
+    maxHeight: maxHeight,
     jpegQuality: jpegQuality,
   );
   return Isolate.run(() => _encodePayloadSync(payload));
@@ -72,9 +79,13 @@ Uint8List? _encodePayloadSync(RawFramePayload payload) {
   final srcH = payload.height;
   if (srcW <= 0 || srcH <= 0 || payload.planes.isEmpty) return null;
 
-  final longSide = math.max(srcW, srcH);
-  final scale =
-      longSide > payload.maxLongSide ? payload.maxLongSide / longSide : 1.0;
+  // Se il frame grezzo è landscape (es. 1280x720 prima di rotation_deg 90/270),
+  // applica il limite ruotato (640x480) così dopo la rotazione server è <= 480x640.
+  final isLandscape = srcW > srcH;
+  final boundW = isLandscape ? math.max(payload.maxWidth, payload.maxHeight) : math.min(payload.maxWidth, payload.maxHeight);
+  final boundH = isLandscape ? math.min(payload.maxWidth, payload.maxHeight) : math.max(payload.maxWidth, payload.maxHeight);
+
+  final scale = math.min(1.0, math.min(boundW / srcW, boundH / srcH));
   final dstW = math.max(1, (srcW * scale).round());
   final dstH = math.max(1, (srcH * scale).round());
 

@@ -70,6 +70,15 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
         title: Text(exercise?.name ?? 'Sessione'),
         actions: [
           IconButton(
+            onPressed: vm.toggleSound,
+            tooltip: vm.isSoundEnabled ? 'Silenzia suoni' : 'Attiva suoni',
+            icon: Icon(
+              vm.isSoundEnabled
+                  ? Icons.volume_up_outlined
+                  : Icons.volume_off_outlined,
+            ),
+          ),
+          IconButton(
             onPressed: () => _showBackendDialog(context, vm),
             tooltip: 'Configura WebSocket',
             icon: Icon(
@@ -94,7 +103,8 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
               if (!vm.isBodyInFrame) ...[
                 _BannerCard(
                   icon: Icons.warning_amber_rounded,
-                  text: vm.framingWarningMessage ??
+                  text:
+                      vm.framingWarningMessage ??
                       WorkoutViewModel.framingAlertText,
                   backgroundColor: const Color(0xFFFEF08A),
                   foregroundColor: const Color(0xFF713F12),
@@ -108,20 +118,12 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
                   foregroundColor: colorScheme.onErrorContainer,
                 ),
                 const SizedBox(height: 8),
-              ] else if (vm.effectiveLiveFeedback.isNotEmpty) ...[
+              ] else if (vm.liveFeedback.isNotEmpty) ...[
                 _BannerCard(
                   icon: Icons.record_voice_over_outlined,
-                  text: '${vm.effectiveLiveState}: ${vm.effectiveLiveFeedback}',
-                  backgroundColor: vm.isDemoPoseActive
-                      ? (vm.demoIsGoodForm
-                          ? Colors.green.withValues(alpha: 0.16)
-                          : Colors.red.withValues(alpha: 0.16))
-                      : colorScheme.primaryContainer,
-                  foregroundColor: vm.isDemoPoseActive
-                      ? (vm.demoIsGoodForm
-                          ? Colors.green.shade800
-                          : Colors.red.shade800)
-                      : colorScheme.onPrimaryContainer,
+                  text: '${vm.liveState}: ${vm.liveFeedback}',
+                  backgroundColor: colorScheme.primaryContainer,
+                  foregroundColor: colorScheme.onPrimaryContainer,
                 ),
                 const SizedBox(height: 8),
               ],
@@ -134,34 +136,116 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
                   ),
                 ),
               ),
-              const SizedBox(height: 10),
-              _buildDemoControls(vm, colorScheme),
               const SizedBox(height: 12),
               Row(
                 children: [
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: vm.isCameraReady ? vm.toggleLocalStream : null,
-                      icon: Icon(
-                        vm.isLocalStreamActive
-                            ? Icons.stop_circle_outlined
-                            : Icons.play_circle_outline,
-                      ),
-                      label: Text(
-                        vm.isLocalStreamActive
-                            ? (vm.isWsConnected
-                                ? 'Ferma streaming'
-                                : 'Ferma acquisizione locale')
-                            : (vm.isWsConnected
-                                ? 'Avvia streaming'
-                                : 'Avvia acquisizione locale'),
+                  if (vm.isSessionRunning) ...[
+                    Expanded(
+                      child: FilledButton.tonalIcon(
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                        ),
+                        onPressed: vm.pauseSession,
+                        icon: const Icon(Icons.pause, size: 18),
+                        label: const FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            'Pausa',
+                            maxLines: 1,
+                            softWrap: false,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: colorScheme.error,
+                          foregroundColor: colorScheme.onError,
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                        ),
+                        onPressed: vm.endSession,
+                        icon: const Icon(Icons.stop, size: 18),
+                        label: const FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            'Termina',
+                            maxLines: 1,
+                            softWrap: false,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ] else if (vm.isSessionPaused) ...[
+                    Expanded(
+                      child: FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                        ),
+                        onPressed: vm.isCameraReady ? vm.startSession : null,
+                        icon: const Icon(Icons.play_arrow, size: 18),
+                        label: const FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            'Riprendi',
+                            maxLines: 1,
+                            softWrap: false,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: FilledButton.tonalIcon(
+                        style: FilledButton.styleFrom(
+                          foregroundColor: colorScheme.error,
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                        ),
+                        onPressed: vm.endSession,
+                        icon: const Icon(Icons.stop, size: 18),
+                        label: const FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            'Termina',
+                            maxLines: 1,
+                            softWrap: false,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ] else
+                    Expanded(
+                      child: FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                        ),
+                        onPressed: vm.isCameraReady ? vm.startSession : null,
+                        icon: const Icon(Icons.play_arrow, size: 18),
+                        label: const FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            'Inizia',
+                            maxLines: 1,
+                            softWrap: false,
+                          ),
+                        ),
+                      ),
+                    ),
                   const SizedBox(width: 8),
                   OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                    ),
                     onPressed: () => _showBackendDialog(context, vm),
-                    child: Text(vm.isWsConnected ? 'WS ON' : 'WS OFF'),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        vm.isWsConnected ? 'WS ON' : 'WS OFF',
+                        maxLines: 1,
+                        softWrap: false,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -250,65 +334,8 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
     return parts.join(' • ');
   }
 
-  Widget _buildDemoControls(WorkoutViewModel vm, ColorScheme colorScheme) {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      alignment: WrapAlignment.center,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        FilterChip(
-          selected: vm.isDemoPoseActive,
-          onSelected: (_) => vm.toggleDemoPose(),
-          avatar: Icon(
-            vm.isDemoPoseActive
-                ? Icons.visibility
-                : Icons.visibility_outlined,
-            size: 18,
-          ),
-          label: Text(vm.isDemoPoseActive ? 'Demo ON' : 'Demo Overlay'),
-        ),
-        if (vm.isDemoPoseActive) ...[
-          ChoiceChip(
-            selected: !vm.demoOutOfFrame && vm.demoIsGoodForm,
-            onSelected: (_) => vm.setDemoForm(true),
-            selectedColor: Colors.green.withValues(alpha: 0.22),
-            avatar: const Icon(
-              Icons.check_circle_outline,
-              size: 18,
-              color: Colors.green,
-            ),
-            label: const Text('Corretta'),
-          ),
-          ChoiceChip(
-            selected: !vm.demoOutOfFrame && !vm.demoIsGoodForm,
-            onSelected: (_) => vm.setDemoForm(false),
-            selectedColor: Colors.red.withValues(alpha: 0.22),
-            avatar: const Icon(
-              Icons.error_outline,
-              size: 18,
-              color: Colors.red,
-            ),
-            label: const Text('Errore'),
-          ),
-          ChoiceChip(
-            selected: vm.demoOutOfFrame,
-            onSelected: (_) => vm.setDemoOutOfFrame(),
-            selectedColor: Colors.amber.withValues(alpha: 0.3),
-            avatar: Icon(
-              Icons.warning_amber_rounded,
-              size: 18,
-              color: Colors.amber.shade800,
-            ),
-            label: const Text('Fuori quadro'),
-          ),
-        ],
-      ],
-    );
-  }
-
   Widget _buildCameraBody(WorkoutViewModel vm, TextTheme textTheme) {
-    final poseResult = vm.effectivePoseResult;
+    final poseResult = vm.lastPoseResult;
 
     return Stack(
       fit: StackFit.expand,
@@ -390,9 +417,7 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
       );
     }
 
-    return Center(
-      child: CameraPreview(controller),
-    );
+    return Center(child: CameraPreview(controller));
   }
 }
 
@@ -552,9 +577,8 @@ class _BannerCard extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: foregroundColor,
-                  ),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: foregroundColor),
             ),
           ),
         ],
@@ -593,5 +617,3 @@ class _MetricItem extends StatelessWidget {
     );
   }
 }
-
-

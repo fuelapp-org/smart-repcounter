@@ -11,24 +11,27 @@ enum ExerciseType {
   static ExerciseType fromId(String? rawId) {
     final normalized = (rawId ?? '').trim().toLowerCase();
     return switch (normalized) {
-      'pull_ups' || 'pull_up' || 'pullups' || 'trazioni' =>
-        ExerciseType.pullUps,
-      'push_ups' || 'push_up' || 'pushups' || 'piegamenti' =>
-        ExerciseType.pushUps,
+      'pull_ups' ||
+      'pull_up' ||
+      'pullups' ||
+      'trazioni' => ExerciseType.pullUps,
+      'push_ups' ||
+      'push_up' ||
+      'pushups' ||
+      'piegamenti' => ExerciseType.pushUps,
       'squats' || 'squat' => ExerciseType.squats,
-      'curls' || 'curl' || 'bicep_curl' || 'bicep_curls' =>
-        ExerciseType.curls,
+      'curls' || 'curl' || 'bicep_curl' || 'bicep_curls' => ExerciseType.curls,
       _ => ExerciseType.squats,
     };
   }
 
   /// ID MediaPipe Pose dei giunti chiave per ciascun esercizio.
   Set<int> get keyJointIds => switch (this) {
-        ExerciseType.pullUps => const {11, 12, 13, 14},
-        ExerciseType.pushUps => const {11, 12, 13, 14, 23, 24, 27, 28},
-        ExerciseType.squats => const {23, 24, 25, 26},
-        ExerciseType.curls => const {11, 12, 13, 14, 15, 16},
-      };
+    ExerciseType.pullUps => const {11, 12, 13, 14},
+    ExerciseType.pushUps => const {11, 12, 13, 14, 23, 24, 27, 28},
+    ExerciseType.squats => const {23, 24, 25, 26},
+    ExerciseType.curls => const {11, 12, 13, 14, 15, 16},
+  };
 }
 
 /// Singolo landmark MediaPipe Pose in coordinate normalizzate [0.0, 1.0].
@@ -125,7 +128,8 @@ class PoseResult {
 
   factory PoseResult.fromJson(Map<String, dynamic> json) {
     final rawLandmarks = json['landmarks'] as List<dynamic>? ?? const [];
-    final rawSegments = json['highlight_segments'] as List<dynamic>? ?? const [];
+    final rawSegments =
+        json['highlight_segments'] as List<dynamic>? ?? const [];
     final rawActiveJoints = json['active_joints'] as List<dynamic>? ?? const [];
     final rawAngles = json['angles'];
 
@@ -142,8 +146,9 @@ class PoseResult {
           }
         : null;
 
-    final hasErrorSegment =
-        parsedSegments.any((seg) => seg.severity == 'error');
+    final hasErrorSegment = parsedSegments.any(
+      (seg) => seg.severity == 'error',
+    );
 
     return PoseResult(
       sessionId: (json['session_id'] as String?) ?? '',
@@ -240,6 +245,35 @@ final class WsPongEvent extends WsServerEvent {
 final class WsResetOkEvent extends WsServerEvent {
   const WsResetOkEvent(this.sessionId);
   final String sessionId;
+}
+
+/// Conferma server per i comandi di controllo sessione (`start`, `pause`, `end`).
+class WsSessionAckMessage {
+  const WsSessionAckMessage({
+    required this.action,
+    required this.sessionId,
+    required this.modeUsed,
+    required this.serverTsMs,
+  });
+
+  final String action;
+  final String sessionId;
+  final String modeUsed;
+  final int serverTsMs;
+
+  factory WsSessionAckMessage.fromJson(Map<String, dynamic> json) {
+    return WsSessionAckMessage(
+      action: (json['action'] as String?) ?? '',
+      sessionId: (json['session_id'] as String?) ?? '',
+      modeUsed: (json['mode_used'] as String?) ?? 'EDGE',
+      serverTsMs: ((json['server_ts_ms'] as num?) ?? 0).toInt(),
+    );
+  }
+}
+
+final class WsSessionAckEvent extends WsServerEvent {
+  const WsSessionAckEvent(this.ack);
+  final WsSessionAckMessage ack;
 }
 
 final class WsErrorEvent extends WsServerEvent {

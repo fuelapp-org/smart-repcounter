@@ -3,34 +3,57 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:camera/camera.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
 import '../models/exercise_item.dart';
 import '../models/pose_result.dart';
 import '../models/user_profile.dart';
 import '../models/workout_session.dart';
+import '../services/audio_feedback_service.dart';
+import '../services/auth_service.dart';
 import '../services/camera_service.dart';
 import '../services/websocket_service.dart';
 import '../utils/constants.dart';
 import '../utils/frame_encoder.dart';
 
-/// ViewModel principale: coordina auth demo, esercizi, profilo, stats, CameraX e WebSocket.
+/// Stato ciclo di vita della sessione di allenamento.
+enum SessionRunState { idle, running, paused, ended }
+
+/// ViewModel principale: coordina Firebase Auth, esercizi, profilo, stats, CameraX e WebSocket.
 class WorkoutViewModel extends ChangeNotifier {
   WorkoutViewModel({
     CameraService? cameraService,
     WebSocketService? webSocketService,
-  })  : _cameraService = cameraService ?? CameraService(),
-        _webSocketService = webSocketService ?? WebSocketService() {
+    AudioFeedbackService? audioService,
+    AuthService? authService,
+  }) : _cameraService = cameraService ?? CameraService(),
+       _webSocketService = webSocketService ?? WebSocketService(),
+       _audioService = audioService ?? AudioFeedbackService(),
+       _authService = authService ?? AuthService() {
     _wsSubscription = _webSocketService.events.listen(_handleWsEvent);
+    if (_authService.isAvailable) {
+      _syncFirebaseUser(_authService.currentUser);
+      _authSubscription = _authService.authStateChanges().listen((user) {
+        _syncFirebaseUser(user);
+        _safeNotify();
+      });
+    }
   }
 
   final CameraService _cameraService;
   final WebSocketService _webSocketService;
+  final AudioFeedbackService _audioService;
+  final AuthService _authService;
   StreamSubscription<WsServerEvent>? _wsSubscription;
+  StreamSubscription<User?>? _authSubscription;
   Timer? _inFlightTimeoutTimer;
   bool _isDisposed = false;
 
-  bool _isDemoAuth = false;
+  bool _isFirebaseAuthenticated = false;
+  bool _isAuthLoading = false;
+  String? _authError;
+  String? _authMessage;
   bool _isLoginMode = true;
   int _selectedTabIndex = 0;
   ExerciseItem? _selectedExercise;
@@ -38,6 +61,7 @@ class WorkoutViewModel extends ChangeNotifier {
   // Stato CameraX
   bool _isCameraLoading = false;
   bool _isLocalStreamActive = false;
+  SessionRunState _sessionRunState = SessionRunState.idle;
   String? _cameraError;
   int _localFrameCount = 0;
   int _framesSinceLastFpsTick = 0;
@@ -67,11 +91,6 @@ class WorkoutViewModel extends ChangeNotifier {
   int _liveErrors = 0;
   String _liveState = 'IDLE';
   String _liveFeedback = '';
-
-  // Modalita demo locale (overlay mock senza backend)
-  bool _isDemoPoseActive = false;
-  bool _demoIsGoodForm = true;
-  bool _demoOutOfFrame = false;
 
   // Controllo visibilita e inquadratura
   static const String framingAlertText =
@@ -107,8 +126,8 @@ class WorkoutViewModel extends ChangeNotifier {
   ];
 
   UserProfile _userProfile = const UserProfile(
-    name: 'Utente Demo',
-    email: 'demo@smartrepcounter.local',
+    name: '',
+    email: '',
     gender: 'Maschio',
     heightCm: 175,
     weightKg: 65,
@@ -129,8 +148,11 @@ class WorkoutViewModel extends ChangeNotifier {
     ],
   );
 
-  // Getters UI / Profilo / Stats
-  bool get isDemoAuth => _isDemoAuth;
+  // Getters UI / Auth / Profilo / Stats
+  bool get isAuthenticated => _isFirebaseAuthenticated;
+  bool get isAuthLoading => _isAuthLoading;
+  String? get authError => _authError;
+  String? get authMessage => _authMessage;
   bool get isLoginMode => _isLoginMode;
   int get selectedTabIndex => _selectedTabIndex;
   List<ExerciseItem> get exercises => List.unmodifiable(_exercises);
@@ -143,6 +165,9 @@ class WorkoutViewModel extends ChangeNotifier {
   bool get isCameraLoading => _isCameraLoading;
   bool get isCameraReady => _cameraService.isInitialized && !_isCameraLoading;
   bool get isLocalStreamActive => _isLocalStreamActive;
+  SessionRunState get sessionRunState => _sessionRunState;
+  bool get isSessionRunning => _sessionRunState == SessionRunState.running;
+  bool get isSessionPaused => _sessionRunState == SessionRunState.paused;
   bool get canSwitchCamera => _cameraService.canSwitchCamera;
   String? get cameraError => _cameraError;
   int get localFrameCount => _localFrameCount;
@@ -169,30 +194,13 @@ class WorkoutViewModel extends ChangeNotifier {
   String get liveState => _liveState;
   String get liveFeedback => _liveFeedback;
 
-  // Getters Demo Overlay & Inquadratura
-  bool get isDemoPoseActive => _isDemoPoseActive;
-  bool get demoIsGoodForm => _demoIsGoodForm;
-  bool get demoOutOfFrame => _demoOutOfFrame;
-  bool get isBodyInFrame =>
-      _isDemoPoseActive ? !_demoOutOfFrame : _isBodyInFrame;
+  // Getters Audio & Inquadratura
+  bool get isSoundEnabled => !_audioService.isMuted;
+  bool get isBodyInFrame => _isBodyInFrame;
   String? get framingWarningMessage =>
       isBodyInFrame ? null : (_framingWarningMessage ?? framingAlertText);
   ExerciseType get selectedExerciseType =>
       ExerciseType.fromId(_selectedExercise?.id);
-  PoseResult? get effectivePoseResult =>
-      _isDemoPoseActive ? _buildDemoPoseResult() : _lastPoseResult;
-  String get effectiveLiveState => _isDemoPoseActive
-      ? (_demoOutOfFrame
-          ? 'OUT_OF_FRAME'
-          : (_demoIsGoodForm ? 'GOOD_FORM' : 'FORM_ERROR'))
-      : _liveState;
-  String get effectiveLiveFeedback => _isDemoPoseActive
-      ? (_demoOutOfFrame
-          ? framingAlertText
-          : (_demoIsGoodForm
-              ? 'Demo: postura corretta (semaforo verde).'
-              : 'Demo: errore postura/angolo rilevato (semaforo rosso).'))
-      : _liveFeedback;
 
   static String _generateSessionId() {
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -205,30 +213,8 @@ class WorkoutViewModel extends ChangeNotifier {
     }
   }
 
-  void toggleDemoPose() {
-    _isDemoPoseActive = !_isDemoPoseActive;
-    _safeNotify();
-  }
-
-  void toggleDemoForm() {
-    if (!_isDemoPoseActive) {
-      _isDemoPoseActive = true;
-    }
-    _demoOutOfFrame = false;
-    _demoIsGoodForm = !_demoIsGoodForm;
-    _safeNotify();
-  }
-
-  void setDemoForm(bool isGoodForm) {
-    _isDemoPoseActive = true;
-    _demoOutOfFrame = false;
-    _demoIsGoodForm = isGoodForm;
-    _safeNotify();
-  }
-
-  void setDemoOutOfFrame() {
-    _isDemoPoseActive = true;
-    _demoOutOfFrame = true;
+  void toggleSound() {
+    _audioService.toggleMute();
     _safeNotify();
   }
 
@@ -253,184 +239,187 @@ class WorkoutViewModel extends ChangeNotifier {
     return true;
   }
 
-  PoseResult _buildDemoPoseResult() {
-    final exercise = selectedExerciseType;
-    final good = _demoIsGoodForm;
-    final outOfFrame = _demoOutOfFrame;
-
-    PoseLandmark lm(
-      int id,
-      double x,
-      double y, {
-      double visibility = 0.99,
-    }) =>
-        PoseLandmark(
-          id: id,
-          x: x,
-          y: y,
-          z: 0.0,
-          visibility: visibility,
-        );
-
-    final (landmarks, activeJoints, angles) = switch (exercise) {
-      ExerciseType.pullUps => (
-          [
-            lm(11, 0.38, 0.38), // L shoulder
-            lm(12, 0.62, 0.38), // R shoulder
-            lm(
-              13,
-              outOfFrame ? 0.01 : 0.28,
-              good ? 0.27 : 0.24,
-              visibility: outOfFrame ? 0.3 : 0.99,
-            ), // L elbow
-            lm(14, 0.72, good ? 0.27 : 0.24), // R elbow
-            lm(15, 0.34, 0.14), // L wrist
-            lm(16, 0.66, 0.14), // R wrist
-            lm(23, 0.42, 0.60), // L hip
-            lm(24, 0.58, 0.60), // R hip
-            lm(25, 0.43, 0.77), // L knee
-            lm(26, 0.57, 0.77), // R knee
-            lm(27, 0.43, 0.92), // L ankle
-            lm(28, 0.57, 0.92), // R ankle
-          ],
-          const ['shoulders', 'elbows'],
-          <String, double>{
-            'left_elbow': good ? 68.0 : 142.0,
-            'right_shoulder': good ? 46.0 : 112.0,
-          },
-        ),
-      ExerciseType.pushUps => (
-          [
-            lm(11, 0.28, good ? 0.56 : 0.48), // L shoulder
-            lm(12, 0.31, good ? 0.54 : 0.46), // R shoulder
-            lm(13, 0.24, good ? 0.68 : 0.62), // L elbow
-            lm(14, 0.27, good ? 0.66 : 0.60), // R elbow
-            lm(15, 0.22, 0.80), // L wrist
-            lm(16, 0.25, 0.78), // R wrist
-            lm(23, 0.52, good ? 0.60 : 0.72), // L hip (sagging if bad)
-            lm(24, 0.54, good ? 0.58 : 0.70), // R hip
-            lm(25, 0.70, 0.66), // L knee
-            lm(26, 0.72, 0.64), // R knee
-            lm(
-              27,
-              outOfFrame ? 0.99 : 0.86,
-              0.72,
-              visibility: outOfFrame ? 0.25 : 0.99,
-            ), // L ankle
-            lm(28, 0.88, 0.70), // R ankle
-          ],
-          const ['elbows', 'body_line'],
-          <String, double>{
-            'left_elbow': good ? 89.0 : 128.0,
-            'body_line': good ? 176.0 : 141.0,
-          },
-        ),
-      ExerciseType.squats => (
-          [
-            lm(11, 0.42, 0.28), // L shoulder
-            lm(12, 0.58, 0.28), // R shoulder
-            lm(13, 0.34, 0.40), // L elbow
-            lm(14, 0.66, 0.40), // R elbow
-            lm(15, 0.38, 0.48), // L wrist
-            lm(16, 0.62, 0.48), // R wrist
-            lm(23, 0.43, good ? 0.58 : 0.50), // L hip
-            lm(24, 0.57, good ? 0.58 : 0.50), // R hip
-            lm(
-              25,
-              good ? 0.36 : 0.44,
-              outOfFrame ? 0.985 : 0.74,
-              visibility: outOfFrame ? 0.35 : 0.99,
-            ), // L knee
-            lm(26, good ? 0.64 : 0.56, 0.74), // R knee
-            lm(27, 0.40, 0.90), // L ankle
-            lm(28, 0.60, 0.90), // R ankle
-          ],
-          const ['hips', 'knees'],
-          <String, double>{
-            'left_knee': good ? 92.0 : 134.0,
-            'left_hip': good ? 86.0 : 58.0,
-          },
-        ),
-      ExerciseType.curls => (
-          [
-            lm(11, 0.40, 0.28), // L shoulder
-            lm(12, 0.60, 0.28), // R shoulder
-            lm(
-              13,
-              outOfFrame ? 0.015 : 0.35,
-              0.47,
-              visibility: outOfFrame ? 0.3 : 0.99,
-            ), // L elbow
-            lm(14, 0.65, 0.47), // R elbow
-            lm(15, 0.37, good ? 0.30 : 0.56), // L wrist
-            lm(16, 0.63, good ? 0.30 : 0.56), // R wrist
-            lm(23, 0.42, 0.56), // L hip
-            lm(24, 0.58, 0.56), // R hip
-            lm(25, 0.42, 0.75), // L knee
-            lm(26, 0.58, 0.75), // R knee
-            lm(27, 0.42, 0.92), // L ankle
-            lm(28, 0.58, 0.92), // R ankle
-          ],
-          const ['shoulders', 'elbows', 'wrists'],
-          <String, double>{
-            'left_elbow': good ? 42.0 : 148.0,
-          },
-        ),
-    };
-
-    final rawResult = PoseResult(
-      sessionId: 'demo-session',
-      frameId: 1,
-      modeUsed: 'DEMO',
-      clientTsMs: 0,
-      inferenceMs: 0,
-      payloadBytes: 0,
-      poseDetected: true,
-      landmarks: landmarks,
-      highlightSegments: const [],
-      reps: good ? 5 : 4,
-      errors: good ? 0 : 1,
-      state: outOfFrame
-          ? 'OUT_OF_FRAME'
-          : (good ? 'GOOD_FORM' : 'FORM_ERROR'),
-      feedback: outOfFrame
-          ? framingAlertText
-          : (good ? 'Postura corretta' : 'Correggi la postura'),
-      isGoodForm: good,
-      isBodyInFrame: !outOfFrame,
-      activeJoints: activeJoints,
-      angles: angles,
-    );
-    return rawResult;
+  void _syncFirebaseUser(User? user) {
+    _isFirebaseAuthenticated = user != null;
+    if (user != null) {
+      final displayName = user.displayName?.trim() ?? '';
+      final email = user.email?.trim() ?? '';
+      _userProfile = _userProfile.copyWith(
+        name: displayName.isNotEmpty
+            ? displayName
+            : (email.isNotEmpty ? email.split('@').first : _userProfile.name),
+        email: email.isNotEmpty ? email : _userProfile.email,
+      );
+    }
   }
 
   void setLoginMode(bool isLogin) {
     if (_isLoginMode == isLogin) return;
     _isLoginMode = isLogin;
+    _authError = null;
+    _authMessage = null;
     _safeNotify();
   }
 
-  void enterDemoMode({String? name, String? email}) {
-    final trimmedName = name?.trim() ?? '';
-    final trimmedEmail = email?.trim() ?? '';
-
-    _userProfile = _userProfile.copyWith(
-      name: trimmedName.isNotEmpty ? trimmedName : _userProfile.name,
-      email: trimmedEmail.isNotEmpty ? trimmedEmail : _userProfile.email,
-    );
-    _isDemoAuth = true;
-    _selectedTabIndex = 0;
+  void clearAuthMessages() {
+    if (_authError == null && _authMessage == null) return;
+    _authError = null;
+    _authMessage = null;
     _safeNotify();
   }
 
-  void exitDemoMode() {
-    _isDemoAuth = false;
+  Future<bool> signInWithEmail({
+    required String email,
+    required String password,
+  }) async {
+    if (email.trim().isEmpty || password.isEmpty) {
+      _authError = 'Inserisci email e password.';
+      _authMessage = null;
+      _safeNotify();
+      return false;
+    }
+
+    _isAuthLoading = true;
+    _authError = null;
+    _authMessage = null;
+    _safeNotify();
+
+    try {
+      final user = await _authService.signInWithEmail(
+        email: email,
+        password: password,
+      );
+      _syncFirebaseUser(user);
+      _selectedTabIndex = 0;
+      return true;
+    } on AuthFailure catch (e) {
+      _authError = e.message;
+      return false;
+    } catch (_) {
+      _authError = 'Errore imprevisto durante l\'accesso.';
+      return false;
+    } finally {
+      _isAuthLoading = false;
+      _safeNotify();
+    }
+  }
+
+  Future<bool> signUpWithEmail({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    if (name.trim().isEmpty) {
+      _authError = 'Inserisci il tuo nome.';
+      _authMessage = null;
+      _safeNotify();
+      return false;
+    }
+    if (email.trim().isEmpty || password.length < 6) {
+      _authError =
+          'Inserisci un\'email valida e una password di almeno 6 caratteri.';
+      _authMessage = null;
+      _safeNotify();
+      return false;
+    }
+
+    _isAuthLoading = true;
+    _authError = null;
+    _authMessage = null;
+    _safeNotify();
+
+    try {
+      final user = await _authService.signUpWithEmail(
+        name: name,
+        email: email,
+        password: password,
+      );
+      _syncFirebaseUser(user);
+      _selectedTabIndex = 0;
+      return true;
+    } on AuthFailure catch (e) {
+      _authError = e.message;
+      return false;
+    } catch (_) {
+      _authError = 'Errore imprevisto durante la registrazione.';
+      return false;
+    } finally {
+      _isAuthLoading = false;
+      _safeNotify();
+    }
+  }
+
+  Future<bool> signInWithGoogle() async {
+    _isAuthLoading = true;
+    _authError = null;
+    _authMessage = null;
+    _safeNotify();
+
+    try {
+      final user = await _authService.signInWithGoogle();
+      if (user == null) {
+        return false;
+      }
+      _syncFirebaseUser(user);
+      _selectedTabIndex = 0;
+      return true;
+    } on AuthFailure catch (e) {
+      _authError = e.message;
+      return false;
+    } catch (_) {
+      _authError = 'Errore imprevisto durante l\'accesso con Google.';
+      return false;
+    } finally {
+      _isAuthLoading = false;
+      _safeNotify();
+    }
+  }
+
+  Future<bool> sendPasswordReset(String email) async {
+    if (email.trim().isEmpty) {
+      _authError = 'Inserisci prima la tua email per reimpostare la password.';
+      _authMessage = null;
+      _safeNotify();
+      return false;
+    }
+
+    _isAuthLoading = true;
+    _authError = null;
+    _authMessage = null;
+    _safeNotify();
+
+    try {
+      await _authService.sendPasswordResetEmail(email);
+      _authMessage =
+          'Email di reimpostazione inviata a ${email.trim()}. Controlla la posta.';
+      return true;
+    } on AuthFailure catch (e) {
+      _authError = e.message;
+      return false;
+    } catch (_) {
+      _authError = 'Impossibile inviare l\'email di recupero.';
+      return false;
+    } finally {
+      _isAuthLoading = false;
+      _safeNotify();
+    }
+  }
+
+  Future<void> signOut() async {
+    _isFirebaseAuthenticated = false;
+    _authError = null;
+    _authMessage = null;
+    if (_authService.isAvailable) {
+      try {
+        await _authService.signOut();
+      } catch (_) {}
+    }
     _safeNotify();
   }
 
   void selectTab(int index) {
     if (index == 2) {
-      exitDemoMode();
+      unawaited(signOut());
       return;
     }
     if (_selectedTabIndex == index) return;
@@ -451,11 +440,7 @@ class WorkoutViewModel extends ChangeNotifier {
     _safeNotify();
   }
 
-  void updateProfile({
-    String? gender,
-    int? heightCm,
-    int? weightKg,
-  }) {
+  void updateProfile({String? gender, int? heightCm, int? weightKg}) {
     _userProfile = _userProfile.copyWith(
       gender: gender,
       heightCm: heightCm,
@@ -504,30 +489,60 @@ class WorkoutViewModel extends ChangeNotifier {
     }
   }
 
-  /// Avvia o ferma l'acquisizione frame CameraX.
-  /// Se il WebSocket è connesso, invia i frame JPEG (con backpressure: 1 frame in volo).
-  Future<void> toggleLocalStream() async {
+  /// Avvia o riprende la sessione e invia il comando `start` al backend.
+  Future<void> startSession() async {
     if (!isCameraReady) return;
 
     try {
-      if (_isLocalStreamActive) {
-        await _cameraService.stopImageStream();
-        _isLocalStreamActive = false;
-        _localFps = 0;
-        _clearInFlightFlag();
-        _safeNotify();
-      } else {
-        _resetStreamMetrics();
-        _lastFpsTick = DateTime.now();
-        _isLocalStreamActive = true;
-        _safeNotify();
-
-        await _cameraService.startImageStream(_onCameraFrame);
+      if (_sessionRunState == SessionRunState.ended ||
+          _sessionRunState == SessionRunState.idle) {
+        _resetLiveMetrics();
+        _sessionId = _generateSessionId();
       }
+      _resetStreamMetrics();
+      _lastFpsTick = DateTime.now();
+      _isLocalStreamActive = true;
+      _sessionRunState = SessionRunState.running;
+      _audioService.playSessionStart();
+      if (_webSocketService.isConnected) {
+        _webSocketService.sendStartSession(
+          sessionId: _sessionId,
+          exercise: _selectedExercise?.id,
+        );
+      }
+      _safeNotify();
+
+      await _cameraService.startImageStream(_onCameraFrame);
     } on CameraException catch (e) {
       _isLocalStreamActive = false;
+      _sessionRunState = SessionRunState.paused;
       _cameraError = _formatCameraError(e);
       _safeNotify();
+    }
+  }
+
+  /// Mette in pausa la sessione e invia il comando `pause` al backend.
+  Future<void> pauseSession() async {
+    if (_isLocalStreamActive) {
+      await _cameraService.stopImageStream();
+    }
+    _isLocalStreamActive = false;
+    _localFps = 0;
+    _sessionRunState = SessionRunState.paused;
+    _clearInFlightFlag();
+    if (_webSocketService.isConnected) {
+      _webSocketService.sendPauseSession(_sessionId);
+    }
+    _audioService.playPause();
+    _safeNotify();
+  }
+
+  /// Avvia o mette in pausa lo stream CameraX (alias retrocompatibile).
+  Future<void> toggleLocalStream() async {
+    if (_isLocalStreamActive) {
+      await pauseSession();
+    } else {
+      await startSession();
     }
   }
 
@@ -692,11 +707,31 @@ class WorkoutViewModel extends ChangeNotifier {
   }
 
   void sendSessionReset() {
+    final hadActivity = _liveReps > 0 || _liveErrors > 0;
     _resetLiveMetrics();
     _wsError = null;
     if (_webSocketService.isConnected) {
       _webSocketService.sendReset(_sessionId);
     }
+    if (hadActivity) {
+      _audioService.playSessionEnd();
+    }
+    _safeNotify();
+  }
+
+  /// Termina la sessione corrente, invia `end` al backend e riproduce il suono di completamento.
+  Future<void> endSession() async {
+    if (_isLocalStreamActive) {
+      await _cameraService.stopImageStream();
+    }
+    _isLocalStreamActive = false;
+    _localFps = 0;
+    _sessionRunState = SessionRunState.ended;
+    _clearInFlightFlag();
+    if (_webSocketService.isConnected) {
+      _webSocketService.sendEndSession(_sessionId);
+    }
+    _audioService.playSessionEnd();
     _safeNotify();
   }
 
@@ -715,26 +750,37 @@ class WorkoutViewModel extends ChangeNotifier {
         _lastInferenceMs = result.inferenceMs;
         _lastNetworkOverheadMs = math.max(0, rtt - result.inferenceMs);
         _lastPayloadBytes = result.payloadBytes;
+        final prevReps = _liveReps;
+        final prevErrors = _liveErrors;
         _liveReps = result.reps;
         _liveErrors = result.errors;
         _liveState = result.state;
         _liveFeedback = result.feedback;
         _wsError = null;
+        if (result.reps > prevReps) {
+          _audioService.playRepOk();
+        } else if (result.errors > prevErrors) {
+          _audioService.playRepError();
+        }
         _safeNotify();
 
       case WsPongEvent(:final pong):
         _activeModeUsed = pong.modeUsed;
         final clientTs = pong.clientTsMs;
         if (clientTs != null) {
-          _lastPingRttMs =
-              math.max(0, DateTime.now().millisecondsSinceEpoch - clientTs)
-                  .toDouble();
+          _lastPingRttMs = math
+              .max(0, DateTime.now().millisecondsSinceEpoch - clientTs)
+              .toDouble();
         }
         _safeNotify();
 
       case WsResetOkEvent():
         _resetLiveMetrics();
         _wsError = null;
+        _safeNotify();
+
+      case WsSessionAckEvent(:final ack):
+        _activeModeUsed = ack.modeUsed;
         _safeNotify();
 
       case WsErrorEvent(:final error):
@@ -807,8 +853,10 @@ class WorkoutViewModel extends ChangeNotifier {
     _isDisposed = true;
     _inFlightTimeoutTimer?.cancel();
     _wsSubscription?.cancel();
+    _authSubscription?.cancel();
     _webSocketService.dispose();
     _cameraService.dispose();
+    _audioService.dispose();
     super.dispose();
   }
 }

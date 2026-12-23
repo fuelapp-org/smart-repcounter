@@ -3,8 +3,9 @@ import 'package:provider/provider.dart';
 
 import '../models/user_profile.dart';
 import '../viewmodels/workout_viewmodel.dart';
+import 'stats_view.dart';
 
-/// Schermata con riepilogo performance (dati mockati) e profilo utente locale.
+/// Schermata con Stats / Storico (Firestore) e Profilo utente.
 class StatsProfileView extends StatelessWidget {
   const StatsProfileView({super.key});
 
@@ -21,117 +22,32 @@ class StatsProfileView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<WorkoutViewModel>();
-    final stats = vm.stats;
     final profile = vm.userProfile;
-    final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Text(
-          'Performance / Attività',
-          style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: _StatKpiCard(
-                label: 'Giorni attivi',
-                value: '${stats.daysUsed}',
-                icon: Icons.calendar_today_outlined,
+    return StatsView(
+      footer: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Profilo utente',
+                style:
+                    textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
               ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _StatKpiCard(
-                label: 'Sessioni',
-                value: '${stats.totalSessions}',
-                icon: Icons.timer_outlined,
+              TextButton.icon(
+                onPressed: () => _showEditProfileDialog(context, vm),
+                icon: const Icon(Icons.edit_outlined, size: 18),
+                label: const Text('Modifica'),
               ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _StatKpiCard(
-                label: 'Ripetizioni',
-                value: '${stats.totalReps}',
-                icon: Icons.repeat,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Ripetizioni settimanali (mock)',
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                ...stats.weeklyActivity.map(
-                  (day) => Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Row(
-                      children: [
-                        SizedBox(
-                          width: 36,
-                          child: Text(
-                            day.dayLabel,
-                            style: textTheme.bodyMedium,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: LinearProgressIndicator(
-                            value: day.reps / stats.maxDailyReps,
-                            minHeight: 10,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        SizedBox(
-                          width: 32,
-                          child: Text(
-                            '${day.reps}',
-                            textAlign: TextAlign.end,
-                            style: textTheme.bodySmall?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            ],
           ),
-        ),
-        const SizedBox(height: 24),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              'Profilo utente',
-              style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
-            ),
-            TextButton.icon(
-              onPressed: () => _showEditProfileDialog(context, vm),
-              icon: const Icon(Icons.edit_outlined, size: 18),
-              label: const Text('Modifica'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        _ProfileCard(profile: profile),
-      ],
+          const SizedBox(height: 8),
+          _ProfileCard(profile: profile),
+        ],
+      ),
     );
   }
 }
@@ -232,48 +148,6 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
           child: const Text('Salva'),
         ),
       ],
-    );
-  }
-}
-
-class _StatKpiCard extends StatelessWidget {
-  const _StatKpiCard({
-    required this.label,
-    required this.value,
-    required this.icon,
-  });
-
-  final String label;
-  final String value;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-        child: Column(
-          children: [
-            Icon(icon, size: 20, color: colorScheme.primary),
-            const SizedBox(height: 6),
-            Text(
-              value,
-              style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

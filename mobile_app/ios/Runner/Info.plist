@@ -26,6 +26,8 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>NSCameraUsageDescription</key>
 	<string>La fotocamera serve per acquisire i frame durante gli esercizi e analizzare la postura.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>La libreria foto serve per scegliere un video di allenamento da analizzare.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

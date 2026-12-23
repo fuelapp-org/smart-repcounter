@@ -292,6 +292,38 @@ class PosePipeline:
             state.last_seen = now
             return smoothed
 
+    def estimate_pose_from_bgr(
+        self,
+        session_id: str,
+        frame_bgr: np.ndarray,
+    ) -> tuple[list[Landmark], float]:
+        """Run MediaPipe Pose on an already-decoded BGR frame and return (landmarks, pose_ms)."""
+        if not self.pose_ready:
+            raise PoseBackendUnavailableError("Backend MediaPipe Pose non inizializzato.")
+
+        frame_rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
+        frame_rgb.flags.writeable = False
+
+        t1 = time.perf_counter()
+        with self._pose_lock:
+            results = self._pose.process(frame_rgb)
+        pose_ms = round((time.perf_counter() - t1) * 1000.0, 2)
+
+        if not results.pose_landmarks or not results.pose_landmarks.landmark:
+            return [], pose_ms
+
+        raw_landmarks = [
+            Landmark(
+                id=idx,
+                x=_clamp01(lm.x),
+                y=_clamp01(lm.y),
+                z=float(lm.z),
+                visibility=_clamp01(getattr(lm, "visibility", 1.0)),
+            )
+            for idx, lm in enumerate(results.pose_landmarks.landmark)
+        ]
+        return self.smooth_landmarks(session_id, raw_landmarks), pose_ms
+
     def estimate_pose_from_bytes_timed(
         self,
         session_id: str,
@@ -307,32 +339,9 @@ class PosePipeline:
             rotation_deg=rotation_deg,
             is_mirrored=is_mirrored,
         )
-        if not self.pose_ready:
-            raise PoseBackendUnavailableError("Backend MediaPipe Pose non inizializzato.")
-
-        frame_rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
-        frame_rgb.flags.writeable = False
         decode_ms = round((time.perf_counter() - t0) * 1000.0, 2)
-
-        t1 = time.perf_counter()
-        with self._pose_lock:
-            results = self._pose.process(frame_rgb)
-        pose_ms = round((time.perf_counter() - t1) * 1000.0, 2)
-
-        if not results.pose_landmarks or not results.pose_landmarks.landmark:
-            return [], decode_ms, pose_ms
-
-        raw_landmarks = [
-            Landmark(
-                id=idx,
-                x=_clamp01(lm.x),
-                y=_clamp01(lm.y),
-                z=float(lm.z),
-                visibility=_clamp01(getattr(lm, "visibility", 1.0)),
-            )
-            for idx, lm in enumerate(results.pose_landmarks.landmark)
-        ]
-        return self.smooth_landmarks(session_id, raw_landmarks), decode_ms, pose_ms
+        landmarks, pose_ms = self.estimate_pose_from_bgr(session_id, frame_bgr)
+        return landmarks, decode_ms, pose_ms
 
     def estimate_pose_from_bytes(
         self,

@@ -457,7 +457,7 @@ class WorkoutViewModel extends ChangeNotifier {
   }
 
   void selectTab(int index) {
-    if (index == 2) {
+    if (index == 3) {
       unawaited(signOut());
       return;
     }

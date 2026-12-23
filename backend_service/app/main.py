@@ -6,11 +6,13 @@ import asyncio
 import json
 import logging
 import os
+import tempfile
 import time
+import uuid
 from contextlib import asynccontextmanager
-from typing import Optional
+from typing import Any, Optional
 
-from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import ValidationError
 
@@ -37,6 +39,7 @@ from .schemas import (
     SummaryResponse,
     SummaryWsMessage,
     UnsupportedExerciseError,
+    normalize_exercise,
 )
 
 logging.basicConfig(
@@ -661,6 +664,186 @@ def create_app() -> FastAPI:
         existed = state.sessions.reset_session(session_id)
         state.pipeline.reset_session(session_id)
         return {"status": "ok", "session_id": session_id, "cleared": existed}
+
+    @app.post("/api/analyze-video", tags=["video"])
+    async def analyze_video(
+        request: Request,
+        file: UploadFile = File(...),
+        exercise: str = Form(...),
+        target: str = Form("edge"),
+        authorization: Optional[str] = Header(default=None),
+    ) -> dict[str, Any]:
+        """Analyze an uploaded workout video through the shared MediaPipe + FSM pipeline."""
+        if not authorization or not authorization.lower().startswith("bearer "):
+            raise HTTPException(status_code=401, detail="Missing or invalid Authorization header.")
+        token = authorization.split(" ", 1)[1].strip()
+        uid = await asyncio.to_thread(verify_user_token, token)
+        if not uid:
+            raise HTTPException(status_code=401, detail="Unauthorized: invalid or expired Firebase ID token.")
+
+        try:
+            canonical_exercise = normalize_exercise(exercise)
+        except UnsupportedExerciseError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+        normalized_target = target.strip().lower()
+        if normalized_target not in ("edge", "cloud"):
+            normalized_target = request.app.state.mode_label.lower()
+
+        ext = os.path.splitext(file.filename or "")[1].lower()
+        if ext not in (".mp4", ".mov", ".m4v", ".avi", ".webm"):
+            ext = ".mp4"
+
+        tmp_path: Optional[str] = None
+        try:
+            with tempfile.NamedTemporaryFile(delete=False, suffix=ext) as tmp:
+                tmp_path = tmp.name
+                while True:
+                    chunk = await file.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    tmp.write(chunk)
+        finally:
+            await file.close()
+
+        state = request.app.state
+
+        def _run_video_analysis(path: str) -> dict[str, Any]:
+            try:
+                import cv2  # type: ignore[import-not-found]
+            except ImportError as exc:
+                raise RuntimeError("opencv-python-headless non installato.") from exc
+
+            temp_session_id = f"vid-{uuid.uuid4().hex}"
+            cap = cv2.VideoCapture(path)
+            if not cap.isOpened():
+                raise ValueError("Impossibile aprire il file video.")
+
+            t_start = time.perf_counter()
+            frames_analyzed = 0
+            inference_samples: list[float] = []
+            reps = 0
+            errors = 0
+            error_breakdown: dict[str, int] = {}
+            error_events: list[dict[str, Any]] = []
+            last_error_ts_by_label: dict[str, float] = {}
+            duration_sec = 0.0
+
+            try:
+                fps = float(cap.get(cv2.CAP_PROP_FPS) or 0.0)
+                if fps <= 0 or fps > 240:
+                    fps = 30.0
+                frame_count = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+                duration_sec = round(frame_count / fps, 2) if frame_count > 0 else 0.0
+
+                frame_idx = 0
+                while True:
+                    ok, frame_bgr = cap.read()
+                    if not ok:
+                        break
+                    time_sec = round(frame_idx / fps, 1)
+                    frame_idx += 1
+
+                    t_inf = time.perf_counter()
+                    landmarks, _ = state.pipeline.estimate_pose_from_bgr(temp_session_id, frame_bgr)
+                    output = state.sessions.analyze(temp_session_id, canonical_exercise, landmarks)
+                    inf_ms = (time.perf_counter() - t_inf) * 1000.0
+
+                    frames_analyzed += 1
+                    inference_samples.append(inf_ms)
+
+                    if output.reps > reps:
+                        reps = output.reps
+                    if output.errors > errors:
+                        delta = output.errors - errors
+                        errors = output.errors
+                        err_labels = [
+                            seg.label
+                            for seg in output.highlight_segments
+                            if seg.severity == "error" and seg.label
+                        ]
+                        if err_labels:
+                            for label in err_labels:
+                                error_breakdown[label] = error_breakdown.get(label, 0) + 1
+                                prev_t = last_error_ts_by_label.get(label, -999.0)
+                                if time_sec - prev_t >= 1.5:
+                                    error_events.append({"time_sec": time_sec, "error": label})
+                                    last_error_ts_by_label[label] = time_sec
+                        else:
+                            error_breakdown["form_error"] = error_breakdown.get("form_error", 0) + delta
+                            prev_t = last_error_ts_by_label.get("form_error", -999.0)
+                            if time_sec - prev_t >= 1.5:
+                                error_events.append({"time_sec": time_sec, "error": "form_error"})
+                                last_error_ts_by_label["form_error"] = time_sec
+
+                if duration_sec <= 0.0 and frames_analyzed > 0:
+                    duration_sec = round(frames_analyzed / fps, 2)
+            finally:
+                cap.release()
+                state.sessions.reset_session(temp_session_id)
+                state.pipeline.reset_session(temp_session_id)
+
+            processing_time_sec = round(time.perf_counter() - t_start, 2)
+            avg_inf = (
+                round(sum(inference_samples) / len(inference_samples), 2)
+                if inference_samples
+                else 0.0
+            )
+
+            summary: dict[str, Any] = {
+                "exercise": canonical_exercise,
+                "reps": reps,
+                "errors": errors,
+                "error_breakdown": error_breakdown,
+                "duration_sec": int(round(duration_sec)),
+                "target": normalized_target,
+                "avg_inference_ms": avg_inf,
+                "source": "video_upload",
+            }
+            return {
+                "processing_time_sec": processing_time_sec,
+                "frames_analyzed": frames_analyzed,
+                "summary": summary,
+                "error_events": error_events,
+            }
+
+        try:
+            analysis = await asyncio.to_thread(_run_video_analysis, tmp_path)  # type: ignore[arg-type]
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except (RuntimeError, PoseBackendUnavailableError) as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+        finally:
+            if tmp_path and os.path.exists(tmp_path):
+                try:
+                    os.remove(tmp_path)
+                except OSError:
+                    pass
+
+        saved = False
+        session_id: Optional[str] = None
+        detail: Optional[str] = None
+        summary = analysis["summary"]
+
+        if summary["reps"] > 0:
+            try:
+                session_id = await asyncio.to_thread(save_workout_summary, uid, summary)
+                saved = True
+            except Exception as exc:
+                logger.error("Errore salvataggio Firestore da analyze-video: %s", exc)
+                detail = str(exc)
+        else:
+            detail = "Nessuna ripetizione rilevata nel video."
+
+        return {
+            "saved": saved,
+            "session_id": session_id,
+            "processing_time_sec": analysis["processing_time_sec"],
+            "frames_analyzed": analysis["frames_analyzed"],
+            "summary": summary,
+            "error_events": analysis["error_events"],
+            "detail": detail,
+        }
 
     return app
 

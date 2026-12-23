@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Literal, Optional
+from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -19,6 +19,7 @@ ErrorCodeType = Literal[
     "payload_too_large",
     "timeout",
     "backend_unavailable",
+    "unauthorized",
 ]
 
 _EXERCISE_ALIASES: dict[str, ExerciseType] = {
@@ -148,6 +149,16 @@ class ResetOkMessage(BaseModel):
 
     type: Literal["reset_ok"] = "reset_ok"
     session_id: str
+
+
+class SummaryWsMessage(BaseModel):
+    """Server -> Client final session summary sent on WebSocket `stop`."""
+
+    type: Literal["summary"] = "summary"
+    saved: bool = False
+    session_id: Optional[str] = None
+    summary: dict[str, Any] = Field(default_factory=dict)
+    detail: Optional[str] = None
 
 
 class ErrorMessage(BaseModel):

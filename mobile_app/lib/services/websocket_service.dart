@@ -95,6 +95,10 @@ class WebSocketService {
           _eventsController.add(
             WsSessionAckEvent(WsSessionAckMessage.fromJson(decoded)),
           );
+        case 'summary':
+          _eventsController.add(
+            WsSummaryEvent(WsSummaryMessage.fromJson(decoded)),
+          );
         case 'error':
           _eventsController.add(WsErrorEvent(WsErrorMessage.fromJson(decoded)));
         default:
@@ -154,35 +158,35 @@ class WebSocketService {
     _sendJson({'type': 'reset', 'session_id': sessionId});
   }
 
-  /// Segnala al backend l'inizio (o la ripresa) della sessione.
+  /// Invia l'handshake iniziale di avvio sessione con JWT Firebase e target (`edge` / `cloud`).
   void sendStartSession({
-    required String sessionId,
-    String? exercise,
-    int? timestampMs,
+    required String exercise,
+    required String? token,
+    required String target,
   }) {
     _sendJson({
-      'type': 'start',
-      'session_id': sessionId,
-      if (exercise != null && exercise.isNotEmpty) 'exercise': exercise,
-      'timestamp_ms': timestampMs ?? DateTime.now().millisecondsSinceEpoch,
+      'action': 'start',
+      'exercise': exercise,
+      'token': token ?? '',
+      'target': target,
     });
   }
 
   /// Segnala al backend che la sessione è in pausa.
   void sendPauseSession(String sessionId, {int? timestampMs}) {
     _sendJson({
+      'action': 'pause',
       'type': 'pause',
       'session_id': sessionId,
       'timestamp_ms': timestampMs ?? DateTime.now().millisecondsSinceEpoch,
     });
   }
 
-  /// Segnala al backend la fine della sessione (permette pulizia stato server).
-  void sendEndSession(String sessionId, {int? timestampMs}) {
+  /// Invia il segnale di chiusura `stop` con `avg_rtt_ms` per il salvataggio Edge → Cloud.
+  void sendStopSession({required double avgRttMs}) {
     _sendJson({
-      'type': 'end',
-      'session_id': sessionId,
-      'timestamp_ms': timestampMs ?? DateTime.now().millisecondsSinceEpoch,
+      'action': 'stop',
+      'avg_rtt_ms': double.parse(avgRttMs.toStringAsFixed(2)),
     });
   }
 

@@ -4,20 +4,11 @@ import 'package:provider/provider.dart';
 import '../models/exercise_item.dart';
 import '../viewmodels/workout_viewmodel.dart';
 import 'camera_view.dart';
+import 'widgets/exercise_icon.dart';
 
 /// Schermata di selezione rapida degli esercizi principali.
 class ExercisesView extends StatelessWidget {
   const ExercisesView({super.key});
-
-  IconData _iconForExercise(String id) {
-    return switch (id) {
-      'pull_ups' => Icons.accessibility_new,
-      'push_ups' => Icons.sports_gymnastics,
-      'squats' => Icons.directions_run,
-      'curls' => Icons.fitness_center,
-      _ => Icons.fitness_center,
-    };
-  }
 
   void _openExercise(BuildContext context, ExerciseItem exercise) {
     context.read<WorkoutViewModel>().selectExercise(exercise);
@@ -62,7 +53,11 @@ class ExercisesView extends StatelessWidget {
                 leading: CircleAvatar(
                   backgroundColor: colorScheme.primaryContainer,
                   foregroundColor: colorScheme.onPrimaryContainer,
-                  child: Icon(_iconForExercise(exercise.id)),
+                  child: ExerciseIcon(
+                    exerciseId: exercise.id,
+                    size: 26,
+                    color: colorScheme.onPrimaryContainer,
+                  ),
                 ),
                 title: Text(
                   exercise.name,

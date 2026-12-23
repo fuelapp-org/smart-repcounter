@@ -276,6 +276,47 @@ final class WsSessionAckEvent extends WsServerEvent {
   final WsSessionAckMessage ack;
 }
 
+/// Riepilogo finale restituito dal backend alla chiusura (`type == "summary"`).
+class WsSummaryMessage {
+  const WsSummaryMessage({
+    required this.saved,
+    required this.summary,
+    this.sessionId,
+    this.detail,
+  });
+
+  final bool saved;
+  final String? sessionId;
+  final Map<String, dynamic> summary;
+  final String? detail;
+
+  String get exercise => (summary['exercise'] as String?) ?? '';
+  int get reps => ((summary['reps'] as num?) ?? 0).toInt();
+  int get errors => ((summary['errors'] as num?) ?? 0).toInt();
+  double get durationSec => ((summary['duration_sec'] as num?) ?? 0).toDouble();
+  double get avgInferenceMs =>
+      ((summary['avg_inference_ms'] as num?) ?? 0).toDouble();
+  double get avgRttMs => ((summary['avg_rtt_ms'] as num?) ?? 0).toDouble();
+  String get target => (summary['target'] as String?) ?? 'edge';
+
+  factory WsSummaryMessage.fromJson(Map<String, dynamic> json) {
+    final rawSummary = json['summary'];
+    return WsSummaryMessage(
+      saved: (json['saved'] as bool?) ?? false,
+      sessionId: json['session_id'] as String?,
+      summary: rawSummary is Map<String, dynamic>
+          ? rawSummary
+          : const <String, dynamic>{},
+      detail: (json['detail'] as String?) ?? (json['error'] as String?),
+    );
+  }
+}
+
+final class WsSummaryEvent extends WsServerEvent {
+  const WsSummaryEvent(this.summary);
+  final WsSummaryMessage summary;
+}
+
 final class WsErrorEvent extends WsServerEvent {
   const WsErrorEvent(this.error);
   final WsErrorMessage error;

@@ -1,0 +1,15 @@
+# Environment & secrets
+.env
+.env.*
+*serviceAccount*.json
+*firebase-adminsdk*.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+*.log
+*.csv

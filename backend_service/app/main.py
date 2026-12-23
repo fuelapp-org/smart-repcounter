@@ -14,6 +14,7 @@ from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import ValidationError
 
+from .firebase_service import save_workout_summary, verify_user_token
 from .firebase_sync import FirebaseSync
 from .fsm_exercises import SessionManager
 from .metrics import BenchmarkCsvLogger, build_optional_csv_logger, compute_payload_bytes, measure_inference
@@ -34,6 +35,7 @@ from .schemas import (
     ResultMessage,
     Summary,
     SummaryResponse,
+    SummaryWsMessage,
     UnsupportedExerciseError,
 )
 
@@ -195,14 +197,107 @@ def create_app() -> FastAPI:
             version=APP_VERSION,
         )
 
-    @app.websocket("/ws/analyze")
-    async def ws_analyze(websocket: WebSocket) -> None:
-        """Primary real-time WebSocket endpoint defined in docs/protocol.md."""
+    async def _handle_pose_ws(websocket: WebSocket) -> None:
+        """Primary real-time WebSocket endpoint with optional JWT start/stop summary flow."""
         await websocket.accept()
         state = websocket.app.state
+
+        ws_uid: Optional[str] = None
+        ws_exercise: str = "squats"
+        ws_target: str = state.mode_label.lower()
+        ws_session_id: Optional[str] = None
+        ws_started_at: Optional[float] = None
+        ws_reps: int = 0
+        ws_errors: int = 0
+        ws_error_breakdown: dict[str, int] = {}
+        ws_inference_samples: list[float] = []
+
+        def _update_session_metrics(result: ResultMessage, inference_ms: float) -> None:
+            nonlocal ws_session_id, ws_reps, ws_errors
+            if ws_session_id is None:
+                ws_session_id = result.session_id
+            ws_inference_samples.append(inference_ms)
+            if result.reps > ws_reps:
+                ws_reps = result.reps
+            if result.errors > ws_errors:
+                delta = result.errors - ws_errors
+                ws_errors = result.errors
+                error_labels = [
+                    seg.label for seg in result.highlight_segments if seg.severity == "error" and seg.label
+                ]
+                if error_labels:
+                    for label in error_labels:
+                        ws_error_breakdown[label] = ws_error_breakdown.get(label, 0) + 1
+                else:
+                    ws_error_breakdown["form_error"] = ws_error_breakdown.get("form_error", 0) + delta
+
         try:
             while True:
-                raw_text = await websocket.receive_text()
+                incoming = await websocket.receive()
+                if incoming.get("type") == "websocket.disconnect":
+                    break
+
+                # Binary JPEG frame path (for /ws/pose binary clients)
+                raw_bytes = incoming.get("bytes")
+                if raw_bytes is not None:
+                    if len(raw_bytes) > MAX_IMAGE_BYTES:
+                        await _send_ws_error(
+                            websocket,
+                            code="payload_too_large",
+                            message=f"Immagine oltre il limite massimo ({MAX_IMAGE_BYTES} byte).",
+                            mode_used=state.mode_label,
+                            session_id=ws_session_id,
+                        )
+                        continue
+                    try:
+                        sid = ws_session_id or f"ws-{id(websocket)}"
+                        synthetic = FrameMessage.model_construct(
+                            session_id=sid,
+                            user_id=ws_uid or "anonymous",
+                            exercise=ws_exercise,  # type: ignore[arg-type]
+                            frame_id=len(ws_inference_samples),
+                            timestamp_ms=int(time.time() * 1000),
+                            mode=state.mode_label,
+                            format="jpeg",
+                            rotation_deg=0,
+                            is_mirrored=False,
+                            image_b64="",
+                        )
+                        result, timings = await asyncio.wait_for(
+                            asyncio.to_thread(
+                                _process_frame_sync,
+                                state.pipeline,
+                                state.sessions,
+                                frame=synthetic,
+                                image_bytes=raw_bytes,
+                                payload_bytes=len(raw_bytes),
+                                mode_label=state.mode_label,
+                            ),
+                            timeout=ANALYSIS_TIMEOUT_S,
+                        )
+                        _update_session_metrics(result, timings["inference_ms"])
+                        await websocket.send_json(result.model_dump(mode="json"))
+                    except asyncio.TimeoutError:
+                        await _send_ws_error(
+                            websocket,
+                            code="timeout",
+                            message=f"Analisi frame oltre timeout ({ANALYSIS_TIMEOUT_S}s).",
+                            mode_used=state.mode_label,
+                            session_id=ws_session_id,
+                        )
+                    except (ImageDecodeError, PoseBackendUnavailableError) as exc:
+                        await _send_ws_error(
+                            websocket,
+                            code="invalid_image" if isinstance(exc, ImageDecodeError) else "backend_unavailable",
+                            message=str(exc),
+                            mode_used=state.mode_label,
+                            session_id=ws_session_id,
+                        )
+                    continue
+
+                raw_text = incoming.get("text")
+                if raw_text is None:
+                    continue
                 payload_bytes = compute_payload_bytes(raw_text)
 
                 try:
@@ -225,7 +320,122 @@ def create_app() -> FastAPI:
                     )
                     continue
 
-                msg_type = str(data.get("type", "frame")).strip().lower()
+                msg_action = str(data.get("action") or data.get("type") or "frame").strip().lower()
+                raw_session_id = data.get("session_id")
+                raw_frame_id = data.get("frame_id") if isinstance(data.get("frame_id"), int) else None
+
+                if msg_action == "start":
+                    token = str(data.get("token") or "").strip()
+                    uid = await asyncio.to_thread(verify_user_token, token)
+                    if not uid:
+                        await websocket.send_json({"type": "error", "code": "unauthorized", "message": "Unauthorized"})
+                        await websocket.close(code=1008)
+                        return
+
+                    raw_ex = str(data.get("exercise") or "squats").strip().lower()
+                    try:
+                        from .schemas import normalize_exercise
+
+                        ws_exercise = normalize_exercise(raw_ex)
+                    except UnsupportedExerciseError as exc:
+                        await _send_ws_error(
+                            websocket,
+                            code="unsupported_exercise",
+                            message=str(exc),
+                            mode_used=state.mode_label,
+                        )
+                        continue
+
+                    ws_uid = uid
+                    ws_target = str(data.get("target") or state.mode_label.lower()).strip().lower()
+                    ws_started_at = time.monotonic()
+                    ws_reps = 0
+                    ws_errors = 0
+                    ws_error_breakdown.clear()
+                    ws_inference_samples.clear()
+                    if raw_session_id:
+                        ws_session_id = str(raw_session_id).strip()
+                    await websocket.send_json(
+                        {
+                            "type": "session_ack",
+                            "action": "start",
+                            "session_id": ws_session_id or "",
+                            "mode_used": state.mode_label,
+                            "server_ts_ms": int(time.time() * 1000),
+                        }
+                    )
+                    continue
+
+                if msg_action == "pause":
+                    await websocket.send_json(
+                        {
+                            "type": "session_ack",
+                            "action": "pause",
+                            "session_id": str(raw_session_id or ws_session_id or ""),
+                            "mode_used": state.mode_label,
+                            "server_ts_ms": int(time.time() * 1000),
+                        }
+                    )
+                    continue
+
+                if msg_action == "stop":
+                    duration_sec = (
+                        round(max(0.0, time.monotonic() - ws_started_at), 2)
+                        if ws_started_at is not None
+                        else 0.0
+                    )
+                    avg_inf = (
+                        round(sum(ws_inference_samples) / len(ws_inference_samples), 2)
+                        if ws_inference_samples
+                        else 0.0
+                    )
+                    raw_rtt = data.get("avg_rtt_ms")
+                    avg_rtt = round(float(raw_rtt), 2) if isinstance(raw_rtt, (int, float)) else 0.0
+
+                    summary_data = {
+                        "exercise": ws_exercise,
+                        "reps": ws_reps,
+                        "errors": ws_errors,
+                        "error_breakdown": dict(ws_error_breakdown),
+                        "duration_sec": duration_sec,
+                        "target": ws_target,
+                        "avg_inference_ms": avg_inf,
+                        "avg_rtt_ms": avg_rtt,
+                    }
+
+                    saved = False
+                    saved_session_id: Optional[str] = None
+                    detail: Optional[str] = None
+
+                    if not ws_uid:
+                        detail = "Sessione non autenticata (token JWT non inviato)."
+                    elif ws_reps <= 0:
+                        detail = "Nessuna ripetizione completata."
+                    else:
+                        try:
+                            saved_session_id = await asyncio.to_thread(
+                                save_workout_summary, ws_uid, summary_data
+                            )
+                            saved = True
+                        except Exception as exc:
+                            logger.error("Errore salvataggio Firestore su stop: %s", exc)
+                            detail = str(exc)
+
+                    msg = SummaryWsMessage(
+                        saved=saved,
+                        session_id=saved_session_id,
+                        summary=summary_data,
+                        detail=detail,
+                    )
+                    await websocket.send_json(msg.model_dump(mode="json"))
+
+                    if ws_session_id:
+                        state.sessions.reset_session(ws_session_id)
+                        state.pipeline.reset_session(ws_session_id)
+                    await websocket.close(code=1000)
+                    return
+
+                msg_type = msg_action
                 raw_session_id = data.get("session_id")
                 raw_frame_id = data.get("frame_id") if isinstance(data.get("frame_id"), int) else None
 
@@ -341,6 +551,7 @@ def create_app() -> FastAPI:
                         timeout=ANALYSIS_TIMEOUT_S,
                     )
                     result_payload = result.model_dump(mode="json")
+                    _update_session_metrics(result, timings["inference_ms"])
                     tx_bytes = compute_payload_bytes(json.dumps(result_payload, separators=(",", ":")))
                     await websocket.send_json(result_payload)
 
@@ -391,6 +602,16 @@ def create_app() -> FastAPI:
                     )
         except WebSocketDisconnect:
             logger.debug("WebSocket client disconnected.")
+
+    @app.websocket("/ws/analyze")
+    async def ws_analyze(websocket: WebSocket) -> None:
+        """Primary real-time WebSocket endpoint defined in docs/protocol.md."""
+        await _handle_pose_ws(websocket)
+
+    @app.websocket("/ws/pose")
+    async def ws_pose(websocket: WebSocket) -> None:
+        """Alias WebSocket endpoint supporting JWT start/stop summary flow."""
+        await _handle_pose_ws(websocket)
 
     @app.post("/summary", response_model=SummaryResponse, tags=["summary"])
     async def submit_summary(summary: Summary, request: Request) -> SummaryResponse:

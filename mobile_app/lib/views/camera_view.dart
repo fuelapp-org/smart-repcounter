@@ -58,6 +58,26 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
     );
   }
 
+  Future<void> _handleEndSession(
+    BuildContext context,
+    WorkoutViewModel vm,
+  ) async {
+    await vm.endSession();
+    if (!context.mounted) return;
+    final message = vm.summaryNotification;
+    if (message != null && message.isNotEmpty) {
+      final saved = vm.lastSummarySaved;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: saved ? Colors.green.shade700 : Colors.orange.shade800,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      vm.clearSummaryNotification();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<WorkoutViewModel>();
@@ -165,12 +185,22 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
                           foregroundColor: colorScheme.onError,
                           padding: const EdgeInsets.symmetric(horizontal: 10),
                         ),
-                        onPressed: vm.endSession,
-                        icon: const Icon(Icons.stop, size: 18),
-                        label: const FittedBox(
+                        onPressed: vm.isSavingSummary
+                            ? null
+                            : () => _handleEndSession(context, vm),
+                        icon: vm.isSavingSummary
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(Icons.stop, size: 18),
+                        label: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
-                            'Termina',
+                            vm.isSavingSummary ? 'Salvataggio...' : 'Termina',
                             maxLines: 1,
                             softWrap: false,
                           ),
@@ -183,7 +213,9 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
                         style: FilledButton.styleFrom(
                           padding: const EdgeInsets.symmetric(horizontal: 10),
                         ),
-                        onPressed: vm.isCameraReady ? vm.startSession : null,
+                        onPressed: (vm.isCameraReady && !vm.isSavingSummary)
+                            ? vm.startSession
+                            : null,
                         icon: const Icon(Icons.play_arrow, size: 18),
                         label: const FittedBox(
                           fit: BoxFit.scaleDown,
@@ -202,12 +234,22 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
                           foregroundColor: colorScheme.error,
                           padding: const EdgeInsets.symmetric(horizontal: 10),
                         ),
-                        onPressed: vm.endSession,
-                        icon: const Icon(Icons.stop, size: 18),
-                        label: const FittedBox(
+                        onPressed: vm.isSavingSummary
+                            ? null
+                            : () => _handleEndSession(context, vm),
+                        icon: vm.isSavingSummary
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(Icons.stop, size: 18),
+                        label: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
-                            'Termina',
+                            vm.isSavingSummary ? 'Salvataggio...' : 'Termina',
                             maxLines: 1,
                             softWrap: false,
                           ),

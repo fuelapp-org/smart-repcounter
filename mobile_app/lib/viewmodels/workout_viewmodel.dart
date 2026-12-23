@@ -13,6 +13,7 @@ import '../models/workout_session.dart';
 import '../services/audio_feedback_service.dart';
 import '../services/auth_service.dart';
 import '../services/camera_service.dart';
+import '../services/firestore_service.dart';
 import '../services/websocket_service.dart';
 import '../utils/constants.dart';
 import '../utils/frame_encoder.dart';
@@ -27,10 +28,12 @@ class WorkoutViewModel extends ChangeNotifier {
     WebSocketService? webSocketService,
     AudioFeedbackService? audioService,
     AuthService? authService,
+    FirestoreService? firestoreService,
   }) : _cameraService = cameraService ?? CameraService(),
        _webSocketService = webSocketService ?? WebSocketService(),
        _audioService = audioService ?? AudioFeedbackService(),
-       _authService = authService ?? AuthService() {
+       _authService = authService ?? AuthService(),
+       _firestoreService = firestoreService ?? FirestoreService() {
     _wsSubscription = _webSocketService.events.listen(_handleWsEvent);
     if (_authService.isAvailable) {
       _syncFirebaseUser(_authService.currentUser);
@@ -45,6 +48,7 @@ class WorkoutViewModel extends ChangeNotifier {
   final WebSocketService _webSocketService;
   final AudioFeedbackService _audioService;
   final AuthService _authService;
+  final FirestoreService _firestoreService;
   StreamSubscription<WsServerEvent>? _wsSubscription;
   StreamSubscription<User?>? _authSubscription;
   Timer? _inFlightTimeoutTimer;
@@ -91,6 +95,12 @@ class WorkoutViewModel extends ChangeNotifier {
   int _liveErrors = 0;
   String _liveState = 'IDLE';
   String _liveFeedback = '';
+  final List<double> _rttSamplesMs = <double>[];
+  bool _isSavingSummary = false;
+  WsSummaryMessage? _lastSessionSummary;
+  String? _summaryNotification;
+  bool _lastSummarySaved = false;
+  Completer<WsSummaryMessage?>? _pendingSummaryCompleter;
 
   // Controllo visibilita e inquadratura
   static const String framingAlertText =
@@ -193,6 +203,19 @@ class WorkoutViewModel extends ChangeNotifier {
   int get liveErrors => _liveErrors;
   String get liveState => _liveState;
   String get liveFeedback => _liveFeedback;
+  bool get isSavingSummary => _isSavingSummary;
+  WsSummaryMessage? get lastSessionSummary => _lastSessionSummary;
+  String? get summaryNotification => _summaryNotification;
+  bool get lastSummarySaved => _lastSummarySaved;
+  double get averageRttMs => _rttSamplesMs.isEmpty
+      ? (_lastRttMs ?? 0.0)
+      : _rttSamplesMs.reduce((a, b) => a + b) / _rttSamplesMs.length;
+
+  void clearSummaryNotification() {
+    if (_summaryNotification == null) return;
+    _summaryNotification = null;
+    _safeNotify();
+  }
 
   // Getters Audio & Inquadratura
   bool get isSoundEnabled => !_audioService.isMuted;
@@ -250,6 +273,22 @@ class WorkoutViewModel extends ChangeNotifier {
             : (email.isNotEmpty ? email.split('@').first : _userProfile.name),
         email: email.isNotEmpty ? email : _userProfile.email,
       );
+      unawaited(_syncFirestoreProfile(user));
+    }
+  }
+
+  Future<void> _syncFirestoreProfile(User user) async {
+    try {
+      final synced = await _firestoreService.ensureUserProfile(
+        uid: user.uid,
+        initialProfile: _userProfile,
+      );
+      if (synced != null && !_isDisposed) {
+        _userProfile = synced;
+        _safeNotify();
+      }
+    } catch (e) {
+      debugPrint('Sync profilo Firestore fallito: $e');
     }
   }
 
@@ -446,6 +485,16 @@ class WorkoutViewModel extends ChangeNotifier {
       heightCm: heightCm,
       weightKg: weightKg,
     );
+    final uid = _authService.currentUser?.uid;
+    if (uid != null && uid.isNotEmpty) {
+      unawaited(
+        _firestoreService
+            .updateUserProfile(uid: uid, profile: _userProfile)
+            .catchError(
+              (Object e) => debugPrint('Aggiornamento profilo Firestore: $e'),
+            ),
+      );
+    }
     _safeNotify();
   }
 
@@ -489,25 +538,37 @@ class WorkoutViewModel extends ChangeNotifier {
     }
   }
 
-  /// Avvia o riprende la sessione e invia il comando `start` al backend.
+  /// Avvia o riprende la sessione e invia l'handshake `start` con Firebase JWT al backend.
   Future<void> startSession() async {
     if (!isCameraReady) return;
 
     try {
-      if (_sessionRunState == SessionRunState.ended ||
-          _sessionRunState == SessionRunState.idle) {
+      final isFreshStart =
+          _sessionRunState == SessionRunState.ended ||
+          _sessionRunState == SessionRunState.idle;
+      if (isFreshStart) {
         _resetLiveMetrics();
         _sessionId = _generateSessionId();
       }
+      _summaryNotification = null;
+      _lastSessionSummary = null;
       _resetStreamMetrics();
       _lastFpsTick = DateTime.now();
       _isLocalStreamActive = true;
       _sessionRunState = SessionRunState.running;
       _audioService.playSessionStart();
+
       if (_webSocketService.isConnected) {
+        final token = await _authService.getIdToken();
+        final target =
+            (_wsUrl.trim().toLowerCase().startsWith('wss://') ||
+                    _activeModeUsed?.toUpperCase() == 'CLOUD')
+                ? 'cloud'
+                : 'edge';
         _webSocketService.sendStartSession(
-          sessionId: _sessionId,
-          exercise: _selectedExercise?.id,
+          exercise: _selectedExercise?.id ?? 'squats',
+          token: token,
+          target: target,
         );
       }
       _safeNotify();
@@ -719,8 +780,11 @@ class WorkoutViewModel extends ChangeNotifier {
     _safeNotify();
   }
 
-  /// Termina la sessione corrente, invia `end` al backend e riproduce il suono di completamento.
-  Future<void> endSession() async {
+  /// Termina la sessione corrente: ferma i frame, invia `stop` con `avg_rtt_ms`,
+  /// attende il messaggio `summary` dal backend (timeout 5s) e chiude la WebSocket.
+  Future<WsSummaryMessage?> endSession() async {
+    if (_isSavingSummary) return _lastSessionSummary;
+
     if (_isLocalStreamActive) {
       await _cameraService.stopImageStream();
     }
@@ -728,11 +792,52 @@ class WorkoutViewModel extends ChangeNotifier {
     _localFps = 0;
     _sessionRunState = SessionRunState.ended;
     _clearInFlightFlag();
-    if (_webSocketService.isConnected) {
-      _webSocketService.sendEndSession(_sessionId);
-    }
     _audioService.playSessionEnd();
+
+    if (!_webSocketService.isConnected) {
+      _safeNotify();
+      return null;
+    }
+
+    _isSavingSummary = true;
+    _summaryNotification = null;
     _safeNotify();
+
+    final completer = Completer<WsSummaryMessage?>();
+    _pendingSummaryCompleter = completer;
+
+    _webSocketService.sendStopSession(avgRttMs: averageRttMs);
+
+    final summary = await completer.future.timeout(
+      const Duration(seconds: 5),
+      onTimeout: () => null,
+    );
+
+    if (identical(_pendingSummaryCompleter, completer)) {
+      _pendingSummaryCompleter = null;
+    }
+
+    await disconnectWebSocket(notify: false);
+
+    if (summary != null && summary.saved) {
+      _lastSummarySaved = true;
+      _summaryNotification =
+          'Sessione salvata su Cloud (${summary.reps} ripetizioni).';
+    } else if (summary != null) {
+      _lastSummarySaved = false;
+      final detail = summary.detail;
+      _summaryNotification = (detail != null && detail.isNotEmpty)
+          ? 'Salvataggio su Cloud non riuscito: $detail'
+          : 'Sessione terminata ma non salvata su Cloud.';
+    } else {
+      _lastSummarySaved = false;
+      _summaryNotification =
+          'Timeout attesa riepilogo dal backend (5s): verifica il salvataggio.';
+    }
+
+    _isSavingSummary = false;
+    _safeNotify();
+    return summary;
   }
 
   void _handleWsEvent(WsServerEvent event) {
@@ -747,6 +852,7 @@ class WorkoutViewModel extends ChangeNotifier {
         _lastPoseResult = result;
         _activeModeUsed = result.modeUsed;
         _lastRttMs = rtt;
+        _rttSamplesMs.add(rtt);
         _lastInferenceMs = result.inferenceMs;
         _lastNetworkOverheadMs = math.max(0, rtt - result.inferenceMs);
         _lastPayloadBytes = result.payloadBytes;
@@ -783,6 +889,14 @@ class WorkoutViewModel extends ChangeNotifier {
         _activeModeUsed = ack.modeUsed;
         _safeNotify();
 
+      case WsSummaryEvent(:final summary):
+        _lastSessionSummary = summary;
+        final pending = _pendingSummaryCompleter;
+        if (pending != null && !pending.isCompleted) {
+          pending.complete(summary);
+        }
+        _safeNotify();
+
       case WsErrorEvent(:final error):
         _clearInFlightFlag();
         _activeModeUsed = error.modeUsed;
@@ -792,6 +906,10 @@ class WorkoutViewModel extends ChangeNotifier {
       case WsDisconnectedEvent(:final reason):
         _clearInFlightFlag();
         _activeModeUsed = null;
+        final pending = _pendingSummaryCompleter;
+        if (pending != null && !pending.isCompleted) {
+          pending.complete(null);
+        }
         if (reason != null && reason.isNotEmpty) {
           _wsError = 'WebSocket disconnesso: $reason';
         }
@@ -818,6 +936,7 @@ class WorkoutViewModel extends ChangeNotifier {
     _lastInferenceMs = null;
     _lastNetworkOverheadMs = null;
     _lastPayloadBytes = null;
+    _rttSamplesMs.clear();
     _liveReps = 0;
     _liveErrors = 0;
     _liveState = 'IDLE';

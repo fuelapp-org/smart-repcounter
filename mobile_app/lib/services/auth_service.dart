@@ -48,6 +48,16 @@ class AuthService {
     return _auth.currentUser;
   }
 
+  /// Restituisce il Firebase ID Token (JWT) dell'utente autenticato.
+  Future<String?> getIdToken({bool forceRefresh = false}) async {
+    if (!isAvailable) return null;
+    try {
+      return await _auth.currentUser?.getIdToken(forceRefresh);
+    } catch (_) {
+      return null;
+    }
+  }
+
   Stream<User?> authStateChanges() {
     if (!isAvailable) return const Stream<User?>.empty();
     return _auth.authStateChanges();

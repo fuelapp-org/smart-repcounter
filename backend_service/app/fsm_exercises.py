@@ -1,4 +1,4 @@
-"""Per-session finite state machines for squats, curl, and push_ups."""
+"""Per-session finite state machines for squats, curl, push_ups, and pull_ups."""
 
 from __future__ import annotations
 
@@ -45,6 +45,9 @@ PUSHUP_DOWN_ANGLE = 92.0
 PUSHUP_SHALLOW_MIN = 100.0
 PUSHUP_SHALLOW_MAX = 138.0
 PUSHUP_MIN_BODY_LINE_ANGLE = 152.0
+
+PULLUP_HANG_ANGLE = 150.0
+PULLUP_TOP_ANGLE = 90.0
 
 MIN_VISIBILITY_DEFAULT = 0.5
 STATE_HYSTERESIS_DEG = 5.0
@@ -496,6 +499,104 @@ def _update_pushup(
     return AnalysisOutput(session.reps, session.errors, feedback, highlights, session.state)
 
 
+def _update_pullup(
+    session: SessionState,
+    landmarks: list[Landmark],
+    min_vis: float,
+) -> AnalysisOutput:
+    lm_map = _landmark_map(landmarks)
+    left_idx = (LEFT_SHOULDER, LEFT_ELBOW, LEFT_WRIST)
+    right_idx = (RIGHT_SHOULDER, RIGHT_ELBOW, RIGHT_WRIST)
+    side, visibility = _select_best_side(landmarks, left_idx, right_idx)
+    shoulder_i, elbow_i, wrist_i = left_idx if side == "left" else right_idx
+
+    highlights = [
+        HighlightSegment(start_idx=shoulder_i, end_idx=elbow_i, severity="info", label="upper_arm"),
+        HighlightSegment(start_idx=elbow_i, end_idx=wrist_i, severity="info", label="forearm"),
+    ]
+    if visibility < min_vis:
+        session.low_vis_frames += 1
+        highlights = [
+            HighlightSegment(start_idx=shoulder_i, end_idx=elbow_i, severity="warning", label="low_visibility"),
+            HighlightSegment(start_idx=elbow_i, end_idx=wrist_i, severity="warning", label="low_visibility"),
+        ]
+        return AnalysisOutput(
+            reps=session.reps,
+            errors=session.errors,
+            feedback="Inquadra meglio spalla, gomito e polso.",
+            highlight_segments=highlights,
+            state=session.state,
+        )
+
+    session.low_vis_frames = 0
+    elbow_angle = calculate_angle(
+        lm_map[shoulder_i],
+        lm_map[elbow_i],
+        lm_map[wrist_i],
+    )
+    if elbow_angle is None:
+        return AnalysisOutput(
+            session.reps,
+            session.errors,
+            "Angolo del gomito non disponibile.",
+            highlights,
+            session.state,
+        )
+
+    feedback = session.last_feedback or "Pronto: appenditi alla sbarra con le braccia distese."
+    if session.state == "IDLE":
+        if elbow_angle >= PULLUP_HANG_ANGLE:
+            session.state = "HANGING"
+            session.reset_cycle(elbow_angle)
+            feedback = "Posizione appesa corretta. Inizia la trazione."
+        else:
+            feedback = "Distendi le braccia e assumi la posizione appesa."
+        session.last_feedback = feedback
+        return AnalysisOutput(session.reps, session.errors, feedback, highlights, session.state)
+
+    if session.state == "HANGING":
+        if elbow_angle < PULLUP_HANG_ANGLE - STATE_HYSTERESIS_DEG:
+            session.state = "PULLING"
+            session.reset_cycle(elbow_angle)
+            feedback = "Tira verso l'alto flettendo il gomito."
+
+    elif session.state == "PULLING":
+        session.cycle_min_angle = min(session.cycle_min_angle, elbow_angle)
+        if elbow_angle <= PULLUP_TOP_ANGLE:
+            session.state = "TOP"
+            session.reached_peak = True
+            feedback = "Flessione sufficiente. Scendi controllando il movimento."
+        elif (
+            elbow_angle > session.cycle_min_angle + 15.0
+            and session.cycle_min_angle < PULLUP_HANG_ANGLE - STATE_HYSTERESIS_DEG
+        ):
+            session.state = "LOWERING"
+            session.cycle_max_angle = elbow_angle
+            feedback = "Ritorna alla posizione appesa."
+
+    elif session.state == "TOP":
+        session.cycle_min_angle = min(session.cycle_min_angle, elbow_angle)
+        if elbow_angle > PULLUP_TOP_ANGLE + STATE_HYSTERESIS_DEG:
+            session.state = "LOWERING"
+            session.cycle_max_angle = elbow_angle
+            feedback = "Scendi fino a distendere le braccia."
+
+    elif session.state == "LOWERING":
+        session.cycle_max_angle = max(session.cycle_max_angle, elbow_angle)
+        if elbow_angle >= PULLUP_HANG_ANGLE:
+            if session.reached_peak:
+                session.reps += 1
+                feedback = f"Trazione {session.reps} completata!"
+            session.state = "HANGING"
+            session.reset_cycle(elbow_angle)
+        elif elbow_angle < session.cycle_max_angle - 15.0:
+            session.state = "PULLING"
+            session.cycle_min_angle = elbow_angle
+
+    session.last_feedback = feedback
+    return AnalysisOutput(session.reps, session.errors, feedback, highlights, session.state)
+
+
 class SessionManager:
     """Thread-safe registry isolating FSM state per session_id with TTL eviction."""
 
@@ -548,6 +649,8 @@ class SessionManager:
                 return _update_squat(session, landmarks, self.min_visibility_threshold)
             if canonical == "curl":
                 return _update_curl(session, landmarks, self.min_visibility_threshold)
+            if canonical == "pull_ups":
+                return _update_pullup(session, landmarks, self.min_visibility_threshold)
             return _update_pushup(session, landmarks, self.min_visibility_threshold)
 
     def reset_session(self, session_id: str) -> bool:

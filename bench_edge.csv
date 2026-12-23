@@ -1,0 +1,544 @@
+timestamp_iso,session_id,frame_id,mode_used,exercise,rtt_ms,inference_ms,decode_ms,pose_ms,fsm_ms,payload_bytes,tx_bytes,pose_detected,reps,errors,state,feedback
+2026-12-22T16:28:40.143054+00:00,sess-1797956917094,0,EDGE,curl,,220.67,46.25,173.99,0.11,32969,295,False,0,0,IDLE,Corpo non rilevato nel frame.
+2026-12-22T16:28:40.565515+00:00,sess-1797956917094,1,EDGE,curl,,139.01,6.41,132.42,0.11,26621,295,False,0,0,IDLE,Corpo non rilevato nel frame.
+2026-12-22T16:28:41.124600+00:00,sess-1797956917094,2,EDGE,curl,,138.65,6.34,132.23,0.02,26649,295,False,0,0,IDLE,Corpo non rilevato nel frame.
+2026-12-22T16:28:41.630932+00:00,sess-1797956917094,3,EDGE,curl,,133.99,4.42,129.50,0.02,26357,295,False,0,0,IDLE,Corpo non rilevato nel frame.
+2026-12-22T16:28:41.925644+00:00,sess-1797956917094,4,EDGE,curl,,131.41,3.88,127.48,0.02,32393,295,False,0,0,IDLE,Corpo non rilevato nel frame.
+2026-12-22T16:28:42.470010+00:00,sess-1797956917094,5,EDGE,curl,,253.67,5.25,247.81,0.13,30873,3608,True,0,0,IDLE,"Inquadra meglio spalla, gomito e polso."
+2026-12-22T16:28:42.670263+00:00,sess-1797956917094,6,EDGE,curl,,92.26,2.75,88.99,0.05,32853,3769,True,0,0,IDLE,"Inquadra meglio spalla, gomito e polso."
+2026-12-22T16:28:42.908684+00:00,sess-1797956917094,7,EDGE,curl,,93.78,3.17,90.22,0.05,31649,3826,True,0,0,IDLE,"Inquadra meglio spalla, gomito e polso."
+2026-12-22T16:28:43.239611+00:00,sess-1797956917094,8,EDGE,curl,,103.45,7.13,95.97,0.05,34849,3780,True,0,0,IDLE,"Inquadra meglio spalla, gomito e polso."
+2026-12-22T16:28:43.489030+00:00,sess-1797956917094,9,EDGE,curl,,96.25,3.76,92.15,0.05,40953,3744,True,0,0,IDLE,"Inquadra meglio spalla, gomito e polso."
+2026-12-22T16:28:43.817450+00:00,sess-1797956917094,10,EDGE,curl,,101.15,6.36,94.44,0.05,39622,3811,True,0,0,IDLE,"Inquadra meglio spalla, gomito e polso."
+2026-12-22T16:28:44.065447+00:00,sess-1797956917094,11,EDGE,curl,,95.30,3.93,91.06,0.04,35550,3773,True,0,0,IDLE,"Inquadra meglio spalla, gomito e polso."
+2026-12-22T16:28:44.287472+00:00,sess-1797956917094,12,EDGE,curl,,92.47,2.96,89.18,0.05,29254,3786,True,0,0,IDLE,"Inquadra meglio spalla, gomito e polso."
+2026-12-22T16:28:44.617791+00:00,sess-1797956917094,13,EDGE,curl,,104.07,8.59,95.12,0.04,35446,3900,True,0,0,IDLE,"Inquadra meglio spalla, gomito e polso."
+2026-12-22T16:28:44.940243+00:00,sess-1797956917094,14,EDGE,curl,,104.12,7.12,96.66,0.05,30738,3909,True,0,0,IDLE,"Inquadra meglio spalla, gomito e polso."
+2026-12-22T16:28:45.201977+00:00,sess-1797956917094,15,EDGE,curl,,96.00,3.84,91.85,0.04,31818,4026,True,0,0,IDLE,"Inquadra meglio spalla, gomito e polso."
+2026-12-22T16:28:45.394147+00:00,sess-1797956917094,16,EDGE,curl,,91.86,2.45,89.11,0.04,34002,4011,True,0,0,IDLE,"Inquadra meglio spalla, gomito e polso."
+2026-12-22T16:28:45.686110+00:00,sess-1797956917094,17,EDGE,curl,,96.41,3.91,92.19,0.04,30690,3946,True,0,0,IDLE,"Inquadra meglio spalla, gomito e polso."
+2026-12-22T16:28:46.031884+00:00,sess-1797956917094,18,EDGE,curl,,105.28,6.16,98.74,0.05,29562,3992,True,0,0,IDLE,"Inquadra meglio spalla, gomito e polso."
+2026-12-22T16:28:46.237463+00:00,sess-1797956917094,19,EDGE,curl,,90.92,2.76,88.11,0.02,28402,295,False,0,0,IDLE,Corpo non rilevato nel frame.
+2026-12-22T16:28:46.559759+00:00,sess-1797956917094,20,EDGE,curl,,135.32,4.42,130.84,0.02,31222,296,False,0,0,IDLE,Corpo non rilevato nel frame.
+2026-12-22T16:28:46.946245+00:00,sess-1797956917094,21,EDGE,curl,,218.50,3.82,214.36,0.04,31750,3747,True,0,0,IDLE,"Inquadra meglio spalla, gomito e polso."
+2026-12-22T16:28:47.254838+00:00,sess-1797956917094,22,EDGE,curl,,94.04,3.31,90.38,0.04,30794,3894,True,0,0,IDLE,"Inquadra meglio spalla, gomito e polso."
+2026-12-22T16:28:47.455672+00:00,sess-1797956917094,23,EDGE,curl,,91.68,2.34,88.75,0.05,30142,3881,True,0,0,IDLE,"Inquadra meglio spalla, gomito e polso."
+2026-12-22T16:28:47.638961+00:00,sess-1797956917094,24,EDGE,curl,,90.87,2.23,88.32,0.04,29802,3886,True,0,0,IDLE,"Inquadra meglio spalla, gomito e polso."
+2026-12-22T16:28:47.834685+00:00,sess-1797956917094,25,EDGE,curl,,91.24,2.44,88.48,0.04,31014,3847,True,0,0,IDLE,"Inquadra meglio spalla, gomito e polso."
+2026-12-22T16:28:48.259365+00:00,sess-1797956917094,26,EDGE,curl,,97.39,4.11,92.97,0.04,30122,3894,True,0,0,IDLE,"Inquadra meglio spalla, gomito e polso."
+2026-12-22T16:28:48.467815+00:00,sess-1797956917094,27,EDGE,curl,,92.03,2.84,88.84,0.04,36302,3818,True,0,0,IDLE,"Inquadra meglio spalla, gomito e polso."
+2026-12-22T16:28:48.977397+00:00,sess-1797956917094,28,EDGE,curl,,98.41,4.57,93.50,0.04,35474,4039,True,0,0,IDLE,"Inquadra meglio spalla, gomito e polso."
+2026-12-22T16:28:49.206008+00:00,sess-1797956917094,29,EDGE,curl,,93.52,3.56,89.60,0.04,43638,4136,True,0,0,IDLE,"Inquadra meglio spalla, gomito e polso."
+2026-12-22T16:28:49.411941+00:00,sess-1797956917094,30,EDGE,curl,,96.04,2.57,93.12,0.05,40122,4121,True,0,0,IDLE,"Inquadra meglio spalla, gomito e polso."
+2026-12-22T16:28:49.699077+00:00,sess-1797956917094,31,EDGE,curl,,96.20,4.11,91.76,0.04,37634,4082,True,0,0,IDLE,"Inquadra meglio spalla, gomito e polso."
+2026-12-22T16:28:49.882198+00:00,sess-1797956917094,32,EDGE,curl,,90.94,2.38,88.27,0.04,35082,3985,True,0,0,IDLE,"Inquadra meglio spalla, gomito e polso."
+2026-12-22T16:28:50.226908+00:00,sess-1797956917094,33,EDGE,curl,,102.63,6.76,95.80,0.02,34414,296,False,0,0,IDLE,Corpo non rilevato nel frame.
+2026-12-22T16:28:50.488155+00:00,sess-1797956917094,34,EDGE,curl,,128.33,3.21,125.07,0.02,31922,296,False,0,0,IDLE,Corpo non rilevato nel frame.
+2026-12-22T16:28:50.819170+00:00,sess-1797956917094,35,EDGE,curl,,214.46,2.59,211.55,0.04,43942,3989,True,0,0,IDLE,"Inquadra meglio spalla, gomito e polso."
+2026-12-22T16:28:51.080320+00:00,sess-1797956917094,36,EDGE,curl,,95.46,4.01,91.14,0.04,40506,4055,True,0,0,IDLE,"Inquadra meglio spalla, gomito e polso."
+2026-12-22T16:28:51.328572+00:00,sess-1797956917094,37,EDGE,curl,,94.17,3.65,90.22,0.04,45550,4051,True,0,0,IDLE,"Inquadra meglio spalla, gomito e polso."
+2026-12-22T16:28:51.579791+00:00,sess-1797956917094,38,EDGE,curl,,95.85,3.75,91.75,0.05,43346,4073,True,0,0,IDLE,"Inquadra meglio spalla, gomito e polso."
+2026-12-22T16:28:51.788434+00:00,sess-1797956917094,39,EDGE,curl,,93.14,3.04,88.35,1.47,43354,4060,True,0,0,DOWN,Ottima posizione iniziale. Esegui la flessione.
+2026-12-22T16:28:52.037236+00:00,sess-1797956917094,40,EDGE,curl,,93.82,3.37,89.99,0.17,43098,4062,True,0,0,DOWN,Ottima posizione iniziale. Esegui la flessione.
+2026-12-22T16:28:52.281121+00:00,sess-1797956917094,41,EDGE,curl,,94.17,3.39,90.32,0.13,45182,4059,True,0,0,DOWN,Ottima posizione iniziale. Esegui la flessione.
+2026-12-22T16:28:52.584492+00:00,sess-1797956917094,42,EDGE,curl,,99.87,4.68,94.72,0.14,43418,4071,True,0,0,DOWN,Ottima posizione iniziale. Esegui la flessione.
+2026-12-22T16:28:52.787990+00:00,sess-1797956917094,43,EDGE,curl,,91.82,2.84,88.39,0.11,42670,4068,True,0,0,DOWN,Ottima posizione iniziale. Esegui la flessione.
+2026-12-22T16:28:52.992692+00:00,sess-1797956917094,44,EDGE,curl,,91.81,2.91,88.44,0.14,41078,4073,True,0,0,DOWN,Ottima posizione iniziale. Esegui la flessione.
+2026-12-22T16:28:53.303962+00:00,sess-1797956917094,45,EDGE,curl,,103.25,6.35,96.38,0.18,40066,4051,True,0,0,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:28:53.526200+00:00,sess-1797956917094,46,EDGE,curl,,93.07,2.99,89.49,0.20,39770,4047,True,0,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:28:53.794919+00:00,sess-1797956917094,47,EDGE,curl,,96.05,4.06,91.46,0.18,40186,4059,True,0,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:28:54.013892+00:00,sess-1797956917094,48,EDGE,curl,,92.05,2.74,88.84,0.12,40402,4052,True,0,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:28:54.289408+00:00,sess-1797956917094,49,EDGE,curl,,97.28,4.22,92.61,0.11,40622,4050,True,0,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:28:54.697146+00:00,sess-1797956917094,50,EDGE,curl,,102.72,6.78,95.43,0.12,40670,4062,True,0,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:28:54.944587+00:00,sess-1797956917094,51,EDGE,curl,,95.01,3.63,90.93,0.13,40814,4048,True,0,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:28:55.223717+00:00,sess-1797956917094,52,EDGE,curl,,97.52,4.46,92.60,0.13,40242,4052,True,0,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:28:55.415466+00:00,sess-1797956917094,53,EDGE,curl,,90.85,2.38,88.05,0.11,40034,4057,True,0,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:28:55.618126+00:00,sess-1797956917094,54,EDGE,curl,,92.24,2.75,89.04,0.12,40418,4049,True,0,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:28:55.797295+00:00,sess-1797956917094,55,EDGE,curl,,91.22,2.40,88.37,0.14,41490,4052,True,0,0,MOVING_DOWN,Estendi gradualmente il braccio.
+2026-12-22T16:28:55.974545+00:00,sess-1797956917094,56,EDGE,curl,,93.29,2.36,90.46,0.14,41806,4043,True,1,0,DOWN,Ripetizione 1 perfetta!
+2026-12-22T16:28:56.244887+00:00,sess-1797956917094,57,EDGE,curl,,96.95,4.20,92.28,0.12,41758,4043,True,1,0,DOWN,Ripetizione 1 perfetta!
+2026-12-22T16:28:56.850515+00:00,sess-1797956917094,58,EDGE,curl,,104.64,5.28,98.83,0.18,41978,4046,True,1,0,DOWN,Ripetizione 1 perfetta!
+2026-12-22T16:28:57.143286+00:00,sess-1797956917094,59,EDGE,curl,,91.20,2.42,88.32,0.13,42450,4050,True,1,0,DOWN,Ripetizione 1 perfetta!
+2026-12-22T16:28:57.439072+00:00,sess-1797956917094,60,EDGE,curl,,99.58,4.91,94.20,0.11,42490,4048,True,1,0,DOWN,Ripetizione 1 perfetta!
+2026-12-22T16:28:57.678704+00:00,sess-1797956917094,61,EDGE,curl,,92.70,3.08,89.15,0.14,42442,4048,True,1,0,DOWN,Ripetizione 1 perfetta!
+2026-12-22T16:28:57.840718+00:00,sess-1797956917094,62,EDGE,curl,,90.79,2.35,87.99,0.11,42346,4034,True,1,0,DOWN,Ripetizione 1 perfetta!
+2026-12-22T16:28:58.028462+00:00,sess-1797956917094,63,EDGE,curl,,91.69,2.37,88.70,0.12,41314,4051,True,1,0,DOWN,Ripetizione 1 perfetta!
+2026-12-22T16:28:58.246957+00:00,sess-1797956917094,64,EDGE,curl,,92.06,2.90,88.68,0.13,40242,4056,True,1,0,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:28:58.480770+00:00,sess-1797956917094,65,EDGE,curl,,93.80,3.27,90.00,0.15,40138,4051,True,1,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:28:58.678438+00:00,sess-1797956917094,66,EDGE,curl,,90.97,2.50,88.04,0.12,40438,4052,True,1,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:28:58.926121+00:00,sess-1797956917094,67,EDGE,curl,,94.60,3.57,90.59,0.12,40594,4048,True,1,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:28:59.172108+00:00,sess-1797956917094,68,EDGE,curl,,94.26,3.52,90.30,0.11,40798,4045,True,1,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:28:59.424133+00:00,sess-1797956917094,69,EDGE,curl,,95.31,3.98,90.89,0.12,40702,4049,True,1,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:28:59.730176+00:00,sess-1797956917094,70,EDGE,curl,,97.83,4.12,93.24,0.12,40754,4056,True,1,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:00.053984+00:00,sess-1797956917094,71,EDGE,curl,,103.45,6.68,96.25,0.14,40478,4057,True,1,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:00.281220+00:00,sess-1797956917094,72,EDGE,curl,,92.95,2.84,89.62,0.13,39758,4054,True,1,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:00.498088+00:00,sess-1797956917094,73,EDGE,curl,,92.11,2.92,88.71,0.13,40394,4041,True,1,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:00.733652+00:00,sess-1797956917094,74,EDGE,curl,,92.66,3.22,88.99,0.12,41186,4059,True,1,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:00.981676+00:00,sess-1797956917094,75,EDGE,curl,,94.06,3.31,90.31,0.12,41898,4061,True,1,0,MOVING_DOWN,Estendi gradualmente il braccio.
+2026-12-22T16:29:01.333303+00:00,sess-1797956917094,76,EDGE,curl,,103.53,7.22,95.83,0.12,42002,4043,True,2,0,DOWN,Ripetizione 2 perfetta!
+2026-12-22T16:29:01.672106+00:00,sess-1797956917094,77,EDGE,curl,,104.15,6.33,97.29,0.13,42122,4050,True,2,0,DOWN,Ripetizione 2 perfetta!
+2026-12-22T16:29:01.842156+00:00,sess-1797956917094,78,EDGE,curl,,90.94,2.42,88.05,0.12,42282,4054,True,2,0,DOWN,Ripetizione 2 perfetta!
+2026-12-22T16:29:02.112565+00:00,sess-1797956917094,79,EDGE,curl,,97.34,4.01,92.87,0.13,42338,4042,True,2,0,DOWN,Ripetizione 2 perfetta!
+2026-12-22T16:29:02.384635+00:00,sess-1797956917094,80,EDGE,curl,,96.51,4.03,92.04,0.11,41342,4034,True,2,0,DOWN,Ripetizione 2 perfetta!
+2026-12-22T16:29:02.741900+00:00,sess-1797956917094,81,EDGE,curl,,103.59,6.65,96.42,0.16,39910,4063,True,2,0,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:02.960212+00:00,sess-1797956917094,82,EDGE,curl,,92.66,3.06,89.13,0.12,40318,4045,True,2,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:03.149813+00:00,sess-1797956917094,83,EDGE,curl,,90.62,2.35,87.65,0.12,40402,4050,True,2,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:03.369131+00:00,sess-1797956917094,84,EDGE,curl,,92.08,2.91,88.73,0.11,40678,4053,True,2,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:03.549596+00:00,sess-1797956917094,85,EDGE,curl,,91.28,2.36,88.47,0.13,40610,4055,True,2,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:03.779791+00:00,sess-1797956917094,86,EDGE,curl,,92.40,2.99,88.98,0.11,40662,4058,True,2,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:04.031679+00:00,sess-1797956917094,87,EDGE,curl,,94.78,3.63,90.73,0.11,40610,4048,True,2,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:04.257100+00:00,sess-1797956917094,88,EDGE,curl,,92.60,3.21,88.95,0.11,39998,4045,True,2,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:04.524344+00:00,sess-1797956917094,89,EDGE,curl,,96.88,4.03,92.44,0.10,40498,4049,True,2,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:04.727872+00:00,sess-1797956917094,90,EDGE,curl,,91.96,2.54,88.94,0.13,41174,4060,True,2,0,MOVING_DOWN,Estendi gradualmente il braccio.
+2026-12-22T16:29:04.977186+00:00,sess-1797956917094,91,EDGE,curl,,90.89,2.44,87.95,0.14,42026,4027,True,3,0,DOWN,Ripetizione 3 perfetta!
+2026-12-22T16:29:05.384551+00:00,sess-1797956917094,92,EDGE,curl,,91.87,2.52,88.76,0.16,42034,4044,True,3,0,DOWN,Ripetizione 3 perfetta!
+2026-12-22T16:29:05.624802+00:00,sess-1797956917094,93,EDGE,curl,,94.71,3.43,90.84,0.12,42386,4041,True,3,0,DOWN,Ripetizione 3 perfetta!
+2026-12-22T16:29:05.922564+00:00,sess-1797956917094,94,EDGE,curl,,101.03,6.14,94.43,0.12,41706,4036,True,3,0,DOWN,Ripetizione 3 perfetta!
+2026-12-22T16:29:06.197680+00:00,sess-1797956917094,95,EDGE,curl,,92.58,3.04,89.08,0.13,39822,4046,True,3,0,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:06.423982+00:00,sess-1797956917094,96,EDGE,curl,,92.57,2.98,89.14,0.14,40190,4051,True,3,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:06.624473+00:00,sess-1797956917094,97,EDGE,curl,,92.38,2.50,89.36,0.13,39934,4048,True,3,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:06.857685+00:00,sess-1797956917094,98,EDGE,curl,,93.25,3.40,89.41,0.11,41398,4051,True,3,0,MOVING_DOWN,Estendi gradualmente il braccio.
+2026-12-22T16:29:07.118642+00:00,sess-1797956917094,99,EDGE,curl,,91.43,2.51,88.44,0.15,40170,4038,True,4,0,DOWN,Ripetizione 4 perfetta!
+2026-12-22T16:29:07.420723+00:00,sess-1797956917094,100,EDGE,curl,,100.18,5.73,94.01,0.12,40723,4046,True,4,0,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:07.659519+00:00,sess-1797956917094,101,EDGE,curl,,92.87,2.76,89.63,0.13,39751,4043,True,4,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:07.955550+00:00,sess-1797956917094,102,EDGE,curl,,100.43,6.02,93.92,0.14,40079,4052,True,4,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:08.259989+00:00,sess-1797956917094,103,EDGE,curl,,104.74,6.53,96.28,0.11,40439,4041,True,4,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:08.448349+00:00,sess-1797956917094,104,EDGE,curl,,91.31,2.45,88.40,0.12,39379,4060,True,4,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:08.620384+00:00,sess-1797956917094,105,EDGE,curl,,91.90,2.38,89.03,0.13,40215,4051,True,4,0,MOVING_DOWN,Estendi gradualmente il braccio.
+2026-12-22T16:29:08.865637+00:00,sess-1797956917094,106,EDGE,curl,,94.06,3.28,90.36,0.11,40299,4044,True,5,0,DOWN,Ripetizione 5 perfetta!
+2026-12-22T16:29:09.163079+00:00,sess-1797956917094,107,EDGE,curl,,99.65,4.95,94.22,0.14,40419,4043,True,5,0,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:09.362099+00:00,sess-1797956917094,108,EDGE,curl,,91.63,2.84,88.33,0.12,39695,4044,True,5,0,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:09.566989+00:00,sess-1797956917094,109,EDGE,curl,,91.29,2.65,88.20,0.13,40971,4065,True,5,0,MOVING_DOWN,Estendi gradualmente il braccio.
+2026-12-22T16:29:09.741070+00:00,sess-1797956917094,110,EDGE,curl,,90.64,2.35,87.78,0.16,39423,4093,True,5,1,MOVING_UP,Estendi completamente il braccio prima della prossima ripetizione.
+2026-12-22T16:29:10.077216+00:00,sess-1797956917094,111,EDGE,curl,,102.96,6.97,95.50,0.13,40399,4050,True,5,1,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:10.300821+00:00,sess-1797956917094,112,EDGE,curl,,92.00,2.41,89.07,0.15,39591,4058,True,5,1,MOVING_DOWN,Estendi gradualmente il braccio.
+2026-12-22T16:29:10.612882+00:00,sess-1797956917094,113,EDGE,curl,,103.64,6.74,96.32,0.13,40279,4060,True,6,1,DOWN,Ripetizione 6 completata (correggi la tecnica).
+2026-12-22T16:29:10.960372+00:00,sess-1797956917094,114,EDGE,curl,,102.39,6.35,95.53,0.12,40283,4053,True,6,1,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:11.349777+00:00,sess-1797956917094,115,EDGE,curl,,98.55,4.50,93.58,0.12,39659,4049,True,6,1,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:11.634930+00:00,sess-1797956917094,116,EDGE,curl,,99.32,4.65,94.21,0.13,41427,4071,True,6,1,MOVING_DOWN,Estendi gradualmente il braccio.
+2026-12-22T16:29:11.952253+00:00,sess-1797956917094,117,EDGE,curl,,99.20,4.65,94.07,0.12,41563,4042,True,7,1,DOWN,Ripetizione 7 perfetta!
+2026-12-22T16:29:12.230858+00:00,sess-1797956917094,118,EDGE,curl,,97.36,4.57,92.34,0.12,41755,4047,True,7,1,DOWN,Ripetizione 7 perfetta!
+2026-12-22T16:29:12.445387+00:00,sess-1797956917094,119,EDGE,curl,,92.54,2.86,89.25,0.12,41603,4045,True,7,1,DOWN,Ripetizione 7 perfetta!
+2026-12-22T16:29:12.663674+00:00,sess-1797956917094,120,EDGE,curl,,92.98,2.92,89.61,0.12,41807,4048,True,7,1,DOWN,Ripetizione 7 perfetta!
+2026-12-22T16:29:12.832676+00:00,sess-1797956917094,121,EDGE,curl,,91.00,2.40,88.18,0.11,41735,4043,True,7,1,DOWN,Ripetizione 7 perfetta!
+2026-12-22T16:29:13.047853+00:00,sess-1797956917094,122,EDGE,curl,,91.95,2.80,88.70,0.12,41739,4046,True,7,1,DOWN,Ripetizione 7 perfetta!
+2026-12-22T16:29:13.574648+00:00,sess-1797956917094,123,EDGE,curl,,98.44,4.48,93.24,0.14,41691,4041,True,7,1,DOWN,Ripetizione 7 perfetta!
+2026-12-22T16:29:13.773681+00:00,sess-1797956917094,124,EDGE,curl,,91.60,2.56,88.58,0.12,41831,4036,True,7,1,DOWN,Ripetizione 7 perfetta!
+2026-12-22T16:29:13.995153+00:00,sess-1797956917094,125,EDGE,curl,,91.87,2.92,88.48,0.12,41623,4045,True,7,1,DOWN,Ripetizione 7 perfetta!
+2026-12-22T16:29:14.258559+00:00,sess-1797956917094,126,EDGE,curl,,100.50,2.51,97.31,0.30,41811,4042,True,7,1,DOWN,Ripetizione 7 perfetta!
+2026-12-22T16:29:14.491862+00:00,sess-1797956917094,127,EDGE,curl,,92.93,3.33,89.16,0.12,41319,4040,True,7,1,DOWN,Ripetizione 7 perfetta!
+2026-12-22T16:29:14.738541+00:00,sess-1797956917094,128,EDGE,curl,,92.46,2.96,89.03,0.14,40627,4033,True,7,1,DOWN,Ripetizione 7 perfetta!
+2026-12-22T16:29:14.936713+00:00,sess-1797956917094,129,EDGE,curl,,91.27,2.52,88.31,0.12,40451,4037,True,7,1,DOWN,Ripetizione 7 perfetta!
+2026-12-22T16:29:15.218830+00:00,sess-1797956917094,130,EDGE,curl,,97.76,4.07,93.25,0.12,41479,4053,True,7,1,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:15.754502+00:00,sess-1797956917094,131,EDGE,curl,,102.76,5.98,96.20,0.16,42859,4157,True,7,2,MOVING_UP,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:16.018393+00:00,sess-1797956917094,132,EDGE,curl,,97.80,4.24,92.85,0.26,43087,4151,True,7,2,MOVING_UP,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:16.202052+00:00,sess-1797956917094,133,EDGE,curl,,91.13,2.54,88.16,0.11,42959,4144,True,7,2,UP,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:16.454148+00:00,sess-1797956917094,134,EDGE,curl,,95.69,4.04,91.19,0.13,42855,4149,True,7,2,UP,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:16.660056+00:00,sess-1797956917094,135,EDGE,curl,,92.74,2.61,89.60,0.20,42847,4152,True,7,2,UP,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:16.864289+00:00,sess-1797956917094,136,EDGE,curl,,91.90,2.90,88.52,0.12,42871,4145,True,7,2,UP,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:17.102915+00:00,sess-1797956917094,137,EDGE,curl,,100.37,2.44,97.45,0.14,42699,4158,True,7,2,UP,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:17.291457+00:00,sess-1797956917094,138,EDGE,curl,,91.01,2.46,88.13,0.11,42619,4157,True,7,2,UP,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:17.463450+00:00,sess-1797956917094,139,EDGE,curl,,90.78,2.41,87.91,0.13,41135,4153,True,7,2,MOVING_DOWN,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:17.660204+00:00,sess-1797956917094,140,EDGE,curl,,91.81,2.38,88.97,0.13,40611,4155,True,7,2,MOVING_DOWN,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:17.845155+00:00,sess-1797956917094,141,EDGE,curl,,91.72,2.38,88.90,0.11,41191,4161,True,7,2,MOVING_DOWN,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:18.081625+00:00,sess-1797956917094,142,EDGE,curl,,93.31,3.43,89.41,0.14,42103,4140,True,8,2,DOWN,Ripetizione 8 completata (correggi la tecnica).
+2026-12-22T16:29:18.399957+00:00,sess-1797956917094,143,EDGE,curl,,97.60,4.18,92.77,0.15,42691,4069,True,8,2,DOWN,Ripetizione 8 completata (correggi la tecnica).
+2026-12-22T16:29:18.572106+00:00,sess-1797956917094,144,EDGE,curl,,91.51,2.42,88.60,0.14,42951,4075,True,8,2,DOWN,Ripetizione 8 completata (correggi la tecnica).
+2026-12-22T16:29:18.794573+00:00,sess-1797956917094,145,EDGE,curl,,92.48,2.98,89.05,0.13,42907,4069,True,8,2,DOWN,Ripetizione 8 completata (correggi la tecnica).
+2026-12-22T16:29:18.965172+00:00,sess-1797956917094,146,EDGE,curl,,90.92,2.39,88.08,0.12,42215,4064,True,8,2,DOWN,Ripetizione 8 completata (correggi la tecnica).
+2026-12-22T16:29:19.189001+00:00,sess-1797956917094,147,EDGE,curl,,93.75,3.19,90.11,0.13,41791,4047,True,8,2,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:19.451633+00:00,sess-1797956917094,148,EDGE,curl,,95.61,4.08,91.08,0.12,42123,4053,True,8,2,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:19.652631+00:00,sess-1797956917094,149,EDGE,curl,,92.53,2.82,89.25,0.13,42391,4158,True,8,3,MOVING_UP,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:19.931495+00:00,sess-1797956917094,150,EDGE,curl,,97.56,4.14,92.94,0.13,42855,4157,True,8,3,MOVING_UP,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:20.138450+00:00,sess-1797956917094,151,EDGE,curl,,91.37,2.86,88.05,0.13,42987,4146,True,8,3,UP,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:20.371448+00:00,sess-1797956917094,152,EDGE,curl,,93.71,2.82,90.20,0.25,42399,4149,True,8,3,UP,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:20.553435+00:00,sess-1797956917094,153,EDGE,curl,,91.54,2.56,88.51,0.12,42035,4138,True,8,3,UP,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:20.969645+00:00,sess-1797956917094,154,EDGE,curl,,103.93,6.47,96.95,0.14,41927,4150,True,8,3,UP,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:21.260655+00:00,sess-1797956917094,155,EDGE,curl,,99.99,5.71,93.83,0.12,42215,4133,True,8,3,UP,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:21.503770+00:00,sess-1797956917094,156,EDGE,curl,,94.28,3.53,90.30,0.12,42543,4151,True,8,3,UP,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:21.793479+00:00,sess-1797956917094,157,EDGE,curl,,96.61,4.09,92.06,0.13,42375,4153,True,8,3,UP,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:21.971566+00:00,sess-1797956917094,158,EDGE,curl,,90.78,2.40,87.96,0.12,42511,4164,True,8,3,UP,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:22.161373+00:00,sess-1797956917094,159,EDGE,curl,,91.71,2.52,88.71,0.13,42143,4143,True,8,3,UP,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:22.359387+00:00,sess-1797956917094,160,EDGE,curl,,91.46,2.52,88.50,0.12,41351,4164,True,8,3,UP,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:22.607151+00:00,sess-1797956917094,161,EDGE,curl,,93.79,3.28,90.06,0.12,40987,4154,True,8,3,UP,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:22.998509+00:00,sess-1797956917094,162,EDGE,curl,,98.68,6.52,91.67,0.13,41955,4140,True,8,3,UP,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:23.225475+00:00,sess-1797956917094,163,EDGE,curl,,92.93,3.14,89.16,0.12,41427,4154,True,8,3,UP,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:23.472169+00:00,sess-1797956917094,164,EDGE,curl,,94.89,3.49,90.92,0.13,41715,4166,True,8,3,MOVING_DOWN,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:23.669473+00:00,sess-1797956917094,165,EDGE,curl,,92.19,2.42,89.30,0.13,40851,4157,True,8,3,MOVING_DOWN,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:23.855784+00:00,sess-1797956917094,166,EDGE,curl,,91.25,2.43,88.36,0.13,41163,4145,True,9,3,DOWN,Ripetizione 9 completata (correggi la tecnica).
+2026-12-22T16:29:24.118481+00:00,sess-1797956917094,167,EDGE,curl,,96.17,3.92,91.80,0.12,39651,4071,True,9,3,DOWN,Ripetizione 9 completata (correggi la tecnica).
+2026-12-22T16:29:24.333056+00:00,sess-1797956917094,168,EDGE,curl,,91.98,2.91,88.61,0.14,40051,4061,True,9,3,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:24.660734+00:00,sess-1797956917094,169,EDGE,curl,,104.72,6.37,97.87,0.13,39563,4060,True,9,3,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:24.862779+00:00,sess-1797956917094,170,EDGE,curl,,92.03,2.93,88.63,0.14,41795,4094,True,9,4,MOVING_DOWN,Flessione incompleta: porta l'avambraccio più in alto.
+2026-12-22T16:29:25.189492+00:00,sess-1797956917094,171,EDGE,curl,,105.23,7.33,97.37,0.16,41183,4067,True,9,4,DOWN,Ripetizione non valida: completa tutta la flessione.
+2026-12-22T16:29:25.427268+00:00,sess-1797956917094,172,EDGE,curl,,93.96,3.35,90.16,0.11,40443,4065,True,9,4,DOWN,Ripetizione non valida: completa tutta la flessione.
+2026-12-22T16:29:25.887439+00:00,sess-1797956917094,173,EDGE,curl,,105.98,3.01,102.35,0.20,39375,4046,True,9,4,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:26.085602+00:00,sess-1797956917094,174,EDGE,curl,,91.24,2.41,88.38,0.13,39887,4037,True,9,4,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:26.361696+00:00,sess-1797956917094,175,EDGE,curl,,97.49,4.40,92.64,0.12,42003,4051,True,9,4,MOVING_DOWN,Estendi gradualmente il braccio.
+2026-12-22T16:29:26.578721+00:00,sess-1797956917094,176,EDGE,curl,,92.33,2.90,88.99,0.12,42111,4037,True,10,4,DOWN,Ripetizione 10 perfetta!
+2026-12-22T16:29:26.811272+00:00,sess-1797956917094,177,EDGE,curl,,93.17,3.09,89.40,0.31,41243,4028,True,10,4,DOWN,Ripetizione 10 perfetta!
+2026-12-22T16:29:27.003196+00:00,sess-1797956917094,178,EDGE,curl,,93.43,2.41,90.08,0.33,38095,4056,True,10,4,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:27.161355+00:00,sess-1797956917094,179,EDGE,curl,,91.85,2.41,88.92,0.14,39059,4061,True,10,4,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:27.326952+00:00,sess-1797956917094,180,EDGE,curl,,91.45,2.38,88.61,0.12,39227,4058,True,10,4,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:27.520853+00:00,sess-1797956917094,181,EDGE,curl,,91.12,2.41,88.26,0.12,38183,4064,True,10,4,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:27.949488+00:00,sess-1797956917094,182,EDGE,curl,,104.62,6.73,97.37,0.14,42343,4057,True,10,4,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:28.224919+00:00,sess-1797956917094,183,EDGE,curl,,98.43,4.33,93.42,0.15,40943,4069,True,10,4,MOVING_DOWN,Estendi gradualmente il braccio.
+2026-12-22T16:29:28.743999+00:00,sess-1797956917094,184,EDGE,curl,,104.65,6.72,97.40,0.15,38327,4068,True,10,4,MOVING_DOWN,Estendi gradualmente il braccio.
+2026-12-22T16:29:28.971248+00:00,sess-1797956917094,185,EDGE,curl,,93.23,3.43,89.32,0.13,41975,4039,True,11,4,DOWN,Ripetizione 11 perfetta!
+2026-12-22T16:29:29.175264+00:00,sess-1797956917094,186,EDGE,curl,,95.57,2.41,92.65,0.14,40259,4044,True,11,4,DOWN,Ripetizione 11 perfetta!
+2026-12-22T16:29:29.340502+00:00,sess-1797956917094,187,EDGE,curl,,91.08,2.41,88.22,0.12,40575,4064,True,11,4,DOWN,Ripetizione 11 perfetta!
+2026-12-22T16:29:29.582798+00:00,sess-1797956917094,188,EDGE,curl,,94.01,3.30,90.26,0.12,38999,4037,True,11,4,DOWN,Ripetizione 11 perfetta!
+2026-12-22T16:29:29.860466+00:00,sess-1797956917094,189,EDGE,curl,,96.43,3.98,91.98,0.13,38955,4048,True,11,4,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:30.080327+00:00,sess-1797956917094,190,EDGE,curl,,92.15,2.98,88.71,0.12,40391,4059,True,11,4,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:30.290375+00:00,sess-1797956917094,191,EDGE,curl,,91.74,2.89,88.41,0.12,42479,4063,True,11,4,MOVING_DOWN,Estendi gradualmente il braccio.
+2026-12-22T16:29:30.543031+00:00,sess-1797956917094,192,EDGE,curl,,94.28,3.41,90.42,0.13,40383,4057,True,12,4,DOWN,Ripetizione 12 perfetta!
+2026-12-22T16:29:30.970107+00:00,sess-1797956917094,193,EDGE,curl,,104.27,6.53,97.24,0.13,39575,4045,True,12,4,DOWN,Ripetizione 12 perfetta!
+2026-12-22T16:29:31.143484+00:00,sess-1797956917094,194,EDGE,curl,,90.96,2.34,88.14,0.15,37767,4054,True,12,4,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:31.353181+00:00,sess-1797956917094,195,EDGE,curl,,91.71,2.87,88.40,0.12,40651,4056,True,12,4,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:31.673151+00:00,sess-1797956917094,196,EDGE,curl,,97.69,4.45,92.77,0.12,42063,4074,True,12,4,MOVING_DOWN,Estendi gradualmente il braccio.
+2026-12-22T16:29:31.918406+00:00,sess-1797956917094,197,EDGE,curl,,93.95,3.31,90.20,0.12,41007,4056,True,13,4,DOWN,Ripetizione 13 perfetta!
+2026-12-22T16:29:32.294238+00:00,sess-1797956917094,198,EDGE,curl,,101.98,6.23,95.31,0.10,39535,4049,True,13,4,DOWN,Ripetizione 13 perfetta!
+2026-12-22T16:29:32.604420+00:00,sess-1797956917094,199,EDGE,curl,,102.88,6.39,96.01,0.13,39259,4062,True,13,4,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:32.857452+00:00,sess-1797956917094,200,EDGE,curl,,94.09,3.39,90.26,0.12,42199,4060,True,13,4,MOVING_DOWN,Sali controllando il movimento.
+2026-12-22T16:29:33.139757+00:00,sess-1797956917094,201,EDGE,curl,,97.23,4.68,92.05,0.13,43039,4052,True,13,4,DOWN,Sali controllando il movimento.
+2026-12-22T16:29:33.352114+00:00,sess-1797956917094,202,EDGE,curl,,92.18,2.83,88.91,0.11,43211,4042,True,13,4,DOWN,Sali controllando il movimento.
+2026-12-22T16:29:33.653183+00:00,sess-1797956917094,203,EDGE,curl,,95.34,3.89,90.81,0.13,44407,4052,True,13,4,DOWN,Sali controllando il movimento.
+2026-12-22T16:29:33.924908+00:00,sess-1797956917094,204,EDGE,curl,,96.28,4.19,91.63,0.12,43367,4036,True,13,4,DOWN,Sali controllando il movimento.
+2026-12-22T16:29:34.121511+00:00,sess-1797956917094,205,EDGE,curl,,91.29,2.54,88.30,0.13,42411,4044,True,13,4,DOWN,Sali controllando il movimento.
+2026-12-22T16:29:34.349401+00:00,sess-1797956917094,206,EDGE,curl,,93.04,3.13,89.44,0.13,40299,4064,True,13,4,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:34.526069+00:00,sess-1797956917094,207,EDGE,curl,,90.86,2.40,88.01,0.13,40971,4140,True,13,5,UP,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:34.928164+00:00,sess-1797956917094,208,EDGE,curl,,97.40,4.38,92.54,0.13,40815,4155,True,13,5,UP,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:35.135786+00:00,sess-1797956917094,209,EDGE,curl,,91.97,2.88,88.63,0.11,41479,4091,True,13,5,MOVING_DOWN,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:35.368576+00:00,sess-1797956917094,210,EDGE,curl,,93.19,2.53,90.04,0.17,40471,4093,True,13,5,MOVING_DOWN,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:35.614088+00:00,sess-1797956917094,211,EDGE,curl,,91.08,2.42,88.19,0.14,42407,4074,True,14,5,DOWN,Ripetizione 14 completata (correggi la tecnica).
+2026-12-22T16:29:35.914859+00:00,sess-1797956917094,212,EDGE,curl,,91.68,2.52,88.52,0.15,40523,4060,True,14,5,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:36.162923+00:00,sess-1797956917094,213,EDGE,curl,,91.11,2.41,88.21,0.13,40467,4062,True,14,5,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:36.362355+00:00,sess-1797956917094,214,EDGE,curl,,91.26,2.52,88.33,0.10,40539,4058,True,14,5,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:36.548440+00:00,sess-1797956917094,215,EDGE,curl,,91.61,2.42,88.72,0.12,42879,4047,True,14,5,MOVING_DOWN,Estendi gradualmente il braccio.
+2026-12-22T16:29:36.717390+00:00,sess-1797956917094,216,EDGE,curl,,92.15,2.42,89.29,0.12,42255,4039,True,15,5,DOWN,Ripetizione 15 perfetta!
+2026-12-22T16:29:37.183423+00:00,sess-1797956917094,217,EDGE,curl,,91.60,2.42,88.70,0.14,40355,4033,True,15,5,DOWN,Ripetizione 15 perfetta!
+2026-12-22T16:29:37.520813+00:00,sess-1797956917094,218,EDGE,curl,,103.19,6.89,95.73,0.14,41123,4051,True,15,5,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:37.816825+00:00,sess-1797956917094,219,EDGE,curl,,96.87,4.07,92.26,0.15,40563,4168,True,15,7,MOVING_DOWN,Flessione incompleta: porta l'avambraccio più in alto.
+2026-12-22T16:29:38.064033+00:00,sess-1797956917094,220,EDGE,curl,,93.89,3.48,89.99,0.11,40331,4064,True,15,7,DOWN,Ripetizione non valida: completa tutta la flessione.
+2026-12-22T16:29:38.279145+00:00,sess-1797956917094,221,EDGE,curl,,92.14,2.88,88.80,0.13,40715,4056,True,15,7,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:38.564922+00:00,sess-1797956917094,222,EDGE,curl,,96.30,4.00,91.81,0.14,41043,4175,True,15,9,MOVING_DOWN,Flessione incompleta: porta l'avambraccio più in alto.
+2026-12-22T16:29:38.844726+00:00,sess-1797956917094,223,EDGE,curl,,96.47,4.12,91.71,0.13,40527,4162,True,15,9,MOVING_DOWN,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:39.078047+00:00,sess-1797956917094,224,EDGE,curl,,93.01,3.21,89.37,0.12,39887,4187,True,15,10,MOVING_UP,Estendi completamente il braccio prima della prossima ripetizione.
+2026-12-22T16:29:39.336942+00:00,sess-1797956917094,225,EDGE,curl,,95.06,3.69,90.88,0.13,41651,4172,True,15,10,MOVING_DOWN,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:39.566968+00:00,sess-1797956917094,226,EDGE,curl,,93.07,3.26,89.36,0.13,39835,4152,True,15,10,MOVING_DOWN,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:39.808047+00:00,sess-1797956917094,227,EDGE,curl,,92.55,3.00,89.12,0.11,41391,4168,True,15,10,MOVING_UP,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:40.103405+00:00,sess-1797956917094,228,EDGE,curl,,100.28,5.79,94.07,0.10,40203,4164,True,15,10,MOVING_UP,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:40.319651+00:00,sess-1797956917094,229,EDGE,curl,,91.93,2.79,88.68,0.13,39943,4157,True,15,10,MOVING_DOWN,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:40.533867+00:00,sess-1797956917094,230,EDGE,curl,,92.02,2.83,88.76,0.11,39411,4160,True,15,10,MOVING_UP,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:40.829000+00:00,sess-1797956917094,231,EDGE,curl,,96.76,4.26,92.04,0.12,39623,4084,True,15,10,MOVING_DOWN,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:40.988851+00:00,sess-1797956917094,232,EDGE,curl,,90.88,2.37,88.05,0.12,40371,4161,True,15,10,MOVING_UP,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:41.192179+00:00,sess-1797956917094,233,EDGE,curl,,91.43,2.65,88.36,0.11,40315,4163,True,15,10,MOVING_DOWN,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:41.421515+00:00,sess-1797956917094,234,EDGE,curl,,91.88,2.92,88.51,0.14,39163,4157,True,15,10,MOVING_UP,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:41.630664+00:00,sess-1797956917094,235,EDGE,curl,,91.73,2.88,88.42,0.11,41299,4092,True,15,10,MOVING_DOWN,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:41.801021+00:00,sess-1797956917094,236,EDGE,curl,,91.23,2.37,88.42,0.12,39975,4159,True,15,10,MOVING_DOWN,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:41.981962+00:00,sess-1797956917094,237,EDGE,curl,,91.06,2.40,88.25,0.10,42371,4161,True,15,10,MOVING_DOWN,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:42.248037+00:00,sess-1797956917094,238,EDGE,curl,,96.07,4.05,91.56,0.13,42751,4167,True,15,10,MOVING_DOWN,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:42.471491+00:00,sess-1797956917094,239,EDGE,curl,,92.98,3.06,89.46,0.14,39803,4165,True,15,10,MOVING_DOWN,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:42.655968+00:00,sess-1797956917094,240,EDGE,curl,,90.65,2.35,87.85,0.13,41203,4156,True,15,10,MOVING_DOWN,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:29:42.871479+00:00,sess-1797956917094,241,EDGE,curl,,91.40,2.79,88.14,0.14,41855,4068,True,15,10,DOWN,Ripetizione non valida: completa tutta la flessione.
+2026-12-22T16:29:43.068894+00:00,sess-1797956917094,242,EDGE,curl,,91.36,2.57,88.36,0.12,40175,4079,True,15,10,DOWN,Ripetizione non valida: completa tutta la flessione.
+2026-12-22T16:29:43.281446+00:00,sess-1797956917094,243,EDGE,curl,,92.13,2.87,88.63,0.13,39691,4061,True,15,10,DOWN,Ripetizione non valida: completa tutta la flessione.
+2026-12-22T16:29:43.541139+00:00,sess-1797956917094,244,EDGE,curl,,95.71,3.78,91.44,0.15,39991,4068,True,15,10,DOWN,Ripetizione non valida: completa tutta la flessione.
+2026-12-22T16:29:43.797890+00:00,sess-1797956917094,245,EDGE,curl,,94.08,3.32,90.28,0.12,40383,4062,True,15,10,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:43.956894+00:00,sess-1797956917094,246,EDGE,curl,,90.81,2.39,87.98,0.12,40363,4058,True,15,10,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:44.207215+00:00,sess-1797956917094,247,EDGE,curl,,94.90,3.76,90.72,0.11,40483,4059,True,15,10,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:44.550078+00:00,sess-1797956917094,248,EDGE,curl,,99.07,4.71,93.92,0.11,40615,4053,True,15,10,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:44.816878+00:00,sess-1797956917094,249,EDGE,curl,,91.54,2.53,88.54,0.12,40619,4066,True,15,10,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:45.017208+00:00,sess-1797956917094,250,EDGE,curl,,90.97,2.53,88.02,0.11,40307,4059,True,15,10,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:45.200435+00:00,sess-1797956917094,251,EDGE,curl,,90.90,2.38,88.09,0.12,40575,4052,True,15,10,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:45.392092+00:00,sess-1797956917094,252,EDGE,curl,,90.99,2.56,88.02,0.10,42331,4064,True,15,10,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:45.840483+00:00,sess-1797956917094,253,EDGE,curl,,101.05,6.26,94.34,0.12,41131,4056,True,15,10,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:46.115986+00:00,sess-1797956917094,254,EDGE,curl,,91.02,2.38,88.18,0.13,40467,4049,True,15,10,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:46.359096+00:00,sess-1797956917094,255,EDGE,curl,,94.36,3.35,90.56,0.12,40235,4057,True,15,10,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:46.581127+00:00,sess-1797956917094,256,EDGE,curl,,92.29,2.95,88.90,0.12,40495,4059,True,15,10,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:46.823652+00:00,sess-1797956917094,257,EDGE,curl,,92.95,3.12,89.35,0.12,40763,4052,True,15,10,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:47.055264+00:00,sess-1797956917094,258,EDGE,curl,,95.85,3.16,92.13,0.17,40811,4045,True,15,10,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:47.283096+00:00,sess-1797956917094,259,EDGE,curl,,92.86,3.11,89.33,0.11,40971,4061,True,15,10,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:47.660647+00:00,sess-1797956917094,260,EDGE,curl,,102.65,6.65,95.49,0.14,40995,4053,True,15,10,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:47.955320+00:00,sess-1797956917094,261,EDGE,curl,,97.91,4.09,93.35,0.11,40887,4056,True,15,10,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:48.167269+00:00,sess-1797956917094,262,EDGE,curl,,92.50,2.93,89.13,0.12,41003,4051,True,15,10,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:48.422502+00:00,sess-1797956917094,263,EDGE,curl,,95.61,3.96,91.01,0.15,40963,4050,True,15,10,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:48.631909+00:00,sess-1797956917094,264,EDGE,curl,,91.16,2.46,88.24,0.12,40023,4067,True,15,10,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:48.827109+00:00,sess-1797956917094,265,EDGE,curl,,91.14,2.51,88.18,0.12,39887,4052,True,15,10,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:29:49.035456+00:00,sess-1797956917094,266,EDGE,curl,,91.65,2.87,88.34,0.13,40811,4070,True,15,10,MOVING_DOWN,Estendi gradualmente il braccio.
+2026-12-22T16:29:49.235008+00:00,sess-1797956917094,267,EDGE,curl,,90.97,2.45,88.10,0.11,39987,4043,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:49.489135+00:00,sess-1797956917094,268,EDGE,curl,,95.84,3.98,91.42,0.12,41279,4050,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:49.684857+00:00,sess-1797956917094,269,EDGE,curl,,91.32,2.49,88.37,0.12,41843,4051,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:49.848603+00:00,sess-1797956917094,270,EDGE,curl,,91.39,2.45,88.48,0.12,42035,4050,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:50.006411+00:00,sess-1797956917094,271,EDGE,curl,,90.87,2.37,88.07,0.12,42183,4046,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:50.217316+00:00,sess-1797956917094,272,EDGE,curl,,91.89,2.85,88.59,0.12,42199,4043,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:50.366116+00:00,sess-1797956917094,273,EDGE,curl,,91.00,2.40,88.17,0.12,42207,4044,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:50.559330+00:00,sess-1797956917094,274,EDGE,curl,,91.21,2.40,88.39,0.11,42347,4047,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:50.774864+00:00,sess-1797956917094,275,EDGE,curl,,92.83,2.86,89.50,0.12,42263,4044,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:51.091520+00:00,sess-1797956917094,276,EDGE,curl,,103.21,6.55,96.19,0.13,42363,4051,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:51.280621+00:00,sess-1797956917094,277,EDGE,curl,,91.03,2.40,88.16,0.14,42059,4038,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:51.493607+00:00,sess-1797956917094,278,EDGE,curl,,91.83,2.90,88.49,0.11,42099,4045,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:51.674480+00:00,sess-1797956917094,279,EDGE,curl,,91.14,2.40,88.24,0.15,42147,4037,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:51.895492+00:00,sess-1797956917094,280,EDGE,curl,,91.83,2.92,88.45,0.14,42151,4044,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:52.277647+00:00,sess-1797956917094,281,EDGE,curl,,99.20,5.37,93.28,0.13,42227,4048,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:52.494353+00:00,sess-1797956917094,282,EDGE,curl,,92.26,2.84,88.96,0.14,42115,4045,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:52.698037+00:00,sess-1797956917094,283,EDGE,curl,,91.65,2.71,88.34,0.11,42231,4038,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:52.859599+00:00,sess-1797956917094,284,EDGE,curl,,90.83,2.41,87.97,0.12,42243,4045,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:53.085171+00:00,sess-1797956917094,285,EDGE,curl,,92.67,3.16,89.08,0.11,41875,4056,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:53.387772+00:00,sess-1797956917094,286,EDGE,curl,,103.35,6.44,96.42,0.12,41923,4050,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:53.595691+00:00,sess-1797956917094,287,EDGE,curl,,91.04,2.47,88.10,0.12,41531,4046,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:53.858344+00:00,sess-1797956917094,288,EDGE,curl,,94.21,3.34,90.42,0.12,41415,4049,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:54.051737+00:00,sess-1797956917094,289,EDGE,curl,,91.44,2.55,88.40,0.13,42455,4040,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:54.297703+00:00,sess-1797956917094,290,EDGE,curl,,94.03,3.30,90.27,0.12,42107,4043,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:54.559603+00:00,sess-1797956917094,291,EDGE,curl,,96.29,4.01,91.79,0.12,42099,4044,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:54.765728+00:00,sess-1797956917094,292,EDGE,curl,,92.70,2.93,89.30,0.12,42091,4039,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:54.956206+00:00,sess-1797956917094,293,EDGE,curl,,91.08,2.40,88.27,0.11,42119,4049,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:55.181742+00:00,sess-1797956917094,294,EDGE,curl,,93.11,3.14,89.53,0.11,42183,4040,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:55.385482+00:00,sess-1797956917094,295,EDGE,curl,,91.48,2.79,88.23,0.14,42347,4046,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:55.585394+00:00,sess-1797956917094,296,EDGE,curl,,91.23,2.55,88.25,0.13,42291,4041,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:55.834140+00:00,sess-1797956917094,297,EDGE,curl,,94.84,3.55,90.83,0.12,42279,4050,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:56.061612+00:00,sess-1797956917094,298,EDGE,curl,,97.87,3.11,94.25,0.14,42199,4054,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:56.241692+00:00,sess-1797956917094,299,EDGE,curl,,91.15,2.42,88.29,0.11,41631,4054,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:56.465833+00:00,sess-1797956917094,300,EDGE,curl,,92.74,3.04,89.25,0.11,41179,4040,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:56.688476+00:00,sess-1797956917094,301,EDGE,curl,,92.40,3.05,88.93,0.12,41703,4048,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:56.925581+00:00,sess-1797956917094,302,EDGE,curl,,92.52,3.00,89.02,0.12,42991,4047,True,16,10,DOWN,Ripetizione 16 perfetta!
+2026-12-22T16:29:57.133311+00:00,sess-1797956917094,303,EDGE,curl,,98.63,2.62,95.19,0.15,43075,4061,True,16,10,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:57.300992+00:00,sess-1797956917094,304,EDGE,curl,,90.90,2.42,88.05,0.11,42127,4067,True,16,10,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:57.552278+00:00,sess-1797956917094,305,EDGE,curl,,95.24,3.77,91.02,0.12,42347,4059,True,16,10,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:57.813585+00:00,sess-1797956917094,306,EDGE,curl,,96.52,4.11,91.94,0.15,43935,4049,True,16,10,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:58.130437+00:00,sess-1797956917094,307,EDGE,curl,,100.70,6.08,94.16,0.12,46523,4042,True,16,10,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:58.361312+00:00,sess-1797956917094,308,EDGE,curl,,93.08,3.37,89.29,0.11,43183,4055,True,16,10,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:58.587725+00:00,sess-1797956917094,309,EDGE,curl,,90.92,2.40,88.06,0.12,40159,4050,True,16,10,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:58.800016+00:00,sess-1797956917094,310,EDGE,curl,,92.62,2.87,89.30,0.12,40971,4059,True,16,10,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:59.024082+00:00,sess-1797956917094,311,EDGE,curl,,92.76,3.10,89.23,0.12,39779,4048,True,16,10,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:59.273289+00:00,sess-1797956917094,312,EDGE,curl,,94.42,3.39,90.59,0.12,41043,4058,True,16,10,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:59.480683+00:00,sess-1797956917094,313,EDGE,curl,,91.67,2.84,88.37,0.12,40619,4051,True,16,10,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:59.671313+00:00,sess-1797956917094,314,EDGE,curl,,91.54,2.44,88.66,0.12,40315,4053,True,16,10,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:29:59.871851+00:00,sess-1797956917094,315,EDGE,curl,,91.33,2.64,88.23,0.12,41315,4051,True,16,10,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:30:00.088107+00:00,sess-1797956917094,316,EDGE,curl,,92.05,2.89,88.72,0.12,42939,4058,True,16,10,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:30:00.356755+00:00,sess-1797956917094,317,EDGE,curl,,95.49,4.06,91.00,0.12,42495,4052,True,16,10,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:30:00.671090+00:00,sess-1797956917094,318,EDGE,curl,,102.31,6.64,95.20,0.13,43027,4062,True,16,10,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:30:01.007826+00:00,sess-1797956917094,319,EDGE,curl,,103.93,6.50,96.95,0.12,42179,4066,True,16,10,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:30:01.211968+00:00,sess-1797956917094,320,EDGE,curl,,92.02,3.06,88.55,0.11,43783,4060,True,16,10,MOVING_UP,Sali controllando il movimento.
+2026-12-22T16:30:01.499295+00:00,sess-1797956917094,321,EDGE,curl,,98.18,4.59,93.15,0.10,41327,4049,True,16,10,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:30:01.726761+00:00,sess-1797956917094,322,EDGE,curl,,93.07,3.35,89.32,0.11,41863,4055,True,16,10,UP,Picco raggiunto! Ora scendi lentamente.
+2026-12-22T16:30:02.012526+00:00,sess-1797956917094,323,EDGE,curl,,96.76,4.24,91.87,0.12,44519,4062,True,16,10,MOVING_DOWN,Estendi gradualmente il braccio.
+2026-12-22T16:30:02.355749+00:00,sess-1797956917094,324,EDGE,curl,,102.13,6.82,94.84,0.13,39987,4066,True,16,10,MOVING_DOWN,Estendi gradualmente il braccio.
+2026-12-22T16:30:02.534973+00:00,sess-1797956917094,325,EDGE,curl,,91.04,2.43,88.18,0.12,40795,4183,True,16,12,MOVING_UP,Estendi completamente il braccio prima della prossima ripetizione.
+2026-12-22T16:30:02.753543+00:00,sess-1797956917094,326,EDGE,curl,,92.18,2.90,88.86,0.11,41227,4159,True,16,12,UP,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:30:03.183828+00:00,sess-1797956917094,327,EDGE,curl,,100.35,5.73,94.09,0.15,41251,4151,True,16,12,UP,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:30:03.467420+00:00,sess-1797956917094,328,EDGE,curl,,95.78,3.37,91.54,0.28,42347,4168,True,16,12,MOVING_DOWN,Tieni il gomito fermo lungo il fianco (evita oscillazioni).
+2026-12-22T16:30:03.860848+00:00,sess-1797956917094,329,EDGE,curl,,106.54,9.13,96.00,0.18,43087,4140,True,17,12,DOWN,Ripetizione 17 completata (correggi la tecnica).
+2026-12-22T16:30:04.139292+00:00,sess-1797956917094,330,EDGE,curl,,97.67,4.70,92.53,0.11,43083,4073,True,17,12,DOWN,Ripetizione 17 completata (correggi la tecnica).
+2026-12-22T16:30:04.402875+00:00,sess-1797956917094,331,EDGE,curl,,96.63,3.97,92.22,0.12,41323,4060,True,17,12,DOWN,Ripetizione 17 completata (correggi la tecnica).
+2026-12-22T16:30:04.692509+00:00,sess-1797956917094,332,EDGE,curl,,99.79,5.77,93.53,0.13,42167,4072,True,17,12,DOWN,Ripetizione 17 completata (correggi la tecnica).
+2026-12-22T16:30:04.875569+00:00,sess-1797956917094,333,EDGE,curl,,91.61,2.49,88.66,0.12,41995,4071,True,17,12,DOWN,Ripetizione 17 completata (correggi la tecnica).
+2026-12-22T16:30:05.166111+00:00,sess-1797956917094,334,EDGE,curl,,99.82,5.00,94.37,0.11,42851,4058,True,17,12,DOWN,Ripetizione 17 completata (correggi la tecnica).
+2026-12-22T16:30:05.408669+00:00,sess-1797956917094,335,EDGE,curl,,94.47,3.35,90.68,0.11,42263,4067,True,17,12,DOWN,Ripetizione 17 completata (correggi la tecnica).
+2026-12-22T16:30:05.617687+00:00,sess-1797956917094,336,EDGE,curl,,91.90,2.89,88.60,0.10,41595,4057,True,17,12,DOWN,Ripetizione 17 completata (correggi la tecnica).
+2026-12-22T16:30:05.839755+00:00,sess-1797956917094,337,EDGE,curl,,95.46,2.82,92.18,0.13,41939,4079,True,17,12,DOWN,Ripetizione 17 completata (correggi la tecnica).
+2026-12-22T16:30:06.101694+00:00,sess-1797956917094,338,EDGE,curl,,106.19,2.77,102.79,0.22,43191,4077,True,17,12,DOWN,Ripetizione 17 completata (correggi la tecnica).
+2026-12-22T16:30:06.336675+00:00,sess-1797956917094,339,EDGE,curl,,93.06,2.41,90.11,0.16,41343,4072,True,17,12,DOWN,Ripetizione 17 completata (correggi la tecnica).
+2026-12-22T16:30:06.583877+00:00,sess-1797956917094,340,EDGE,curl,,92.78,3.03,89.29,0.13,41491,4070,True,17,12,DOWN,Ripetizione 17 completata (correggi la tecnica).
+2026-12-22T16:30:07.154766+00:00,sess-1797956917094,341,EDGE,curl,,91.81,2.55,88.76,0.13,44703,4072,True,17,12,DOWN,Ripetizione 17 completata (correggi la tecnica).
+2026-12-22T16:30:07.357702+00:00,sess-1797956917094,342,EDGE,curl,,91.86,2.61,88.81,0.12,42447,4068,True,17,12,DOWN,Ripetizione 17 completata (correggi la tecnica).
+2026-12-22T16:30:07.571117+00:00,sess-1797956917094,343,EDGE,curl,,92.09,2.63,88.73,0.15,41059,4062,True,17,12,DOWN,Ripetizione 17 completata (correggi la tecnica).
+2026-12-22T16:30:07.831393+00:00,sess-1797956917094,344,EDGE,curl,,95.57,3.72,91.38,0.13,42887,4073,True,17,12,DOWN,Ripetizione 17 completata (correggi la tecnica).
+2026-12-22T16:30:08.010103+00:00,sess-1797956917094,345,EDGE,curl,,91.23,2.41,88.38,0.12,42119,4060,True,17,12,DOWN,Ripetizione 17 completata (correggi la tecnica).
+2026-12-22T16:30:08.253029+00:00,sess-1797956917094,346,EDGE,curl,,94.25,3.39,90.45,0.10,42347,4067,True,17,12,DOWN,Ripetizione 17 completata (correggi la tecnica).
+2026-12-22T16:30:08.495684+00:00,sess-1797956917094,347,EDGE,curl,,94.16,3.40,90.31,0.12,41971,4062,True,17,12,DOWN,Ripetizione 17 completata (correggi la tecnica).
+2026-12-22T16:30:08.740590+00:00,sess-1797956917094,348,EDGE,curl,,94.61,3.63,90.52,0.12,44339,4064,True,17,12,DOWN,Ripetizione 17 completata (correggi la tecnica).
+2026-12-22T16:30:08.972815+00:00,sess-1797956917094,349,EDGE,curl,,92.92,3.21,89.27,0.12,44643,4067,True,17,12,DOWN,Ripetizione 17 completata (correggi la tecnica).
+2026-12-22T16:30:09.342893+00:00,sess-1797956917094,350,EDGE,curl,,102.06,6.32,95.26,0.12,44567,4066,True,17,12,DOWN,Ripetizione 17 completata (correggi la tecnica).
+2026-12-22T16:30:09.557988+00:00,sess-1797956917094,351,EDGE,curl,,92.71,2.96,89.29,0.13,42259,4113,True,17,12,DOWN,Ripetizione 17 completata (correggi la tecnica).
+2026-12-22T16:30:09.711153+00:00,sess-1797956917094,352,EDGE,curl,,90.95,2.40,88.10,0.14,39795,4120,True,17,12,DOWN,Ripetizione 17 completata (correggi la tecnica).
+2026-12-22T16:30:10.049931+00:00,sess-1797956917094,353,EDGE,curl,,104.20,6.78,96.92,0.13,40359,4146,True,17,12,DOWN,Ripetizione 17 completata (correggi la tecnica).
+2026-12-22T16:30:10.258937+00:00,sess-1797956917094,354,EDGE,curl,,100.74,3.24,96.76,0.34,43215,4151,True,17,12,DOWN,Ripetizione 17 completata (correggi la tecnica).
+2026-12-22T16:30:10.467091+00:00,sess-1797956917094,355,EDGE,curl,,91.79,2.83,88.52,0.13,36727,4117,True,17,12,DOWN,Ripetizione 17 completata (correggi la tecnica).
+2026-12-22T16:30:10.679850+00:00,sess-1797956917094,356,EDGE,curl,,92.42,2.89,89.10,0.12,39507,4057,True,17,12,DOWN,Ripetizione 17 completata (correggi la tecnica).
+2026-12-22T16:30:21.109070+00:00,sess-1797957018715,0,EDGE,squats,,98.93,5.69,92.82,0.13,44974,4089,True,0,0,IDLE,"Inquadra tutto il corpo (spalle, anche, ginocchia, caviglie)."
+2026-12-22T16:30:21.301649+00:00,sess-1797957018715,1,EDGE,squats,,91.61,2.53,88.65,0.05,40082,4079,True,0,0,IDLE,"Inquadra tutto il corpo (spalle, anche, ginocchia, caviglie)."
+2026-12-22T16:30:21.491156+00:00,sess-1797957018715,2,EDGE,squats,,91.38,2.60,88.39,0.05,44330,4100,True,0,0,IDLE,"Inquadra tutto il corpo (spalle, anche, ginocchia, caviglie)."
+2026-12-22T16:30:21.740776+00:00,sess-1797957018715,3,EDGE,squats,,95.40,3.67,91.06,0.05,42270,4102,True,0,0,IDLE,"Inquadra tutto il corpo (spalle, anche, ginocchia, caviglie)."
+2026-12-22T16:30:21.959303+00:00,sess-1797957018715,4,EDGE,squats,,91.43,2.76,88.27,0.05,40398,4103,True,0,0,IDLE,"Inquadra tutto il corpo (spalle, anche, ginocchia, caviglie)."
+2026-12-22T16:30:22.178461+00:00,sess-1797957018715,5,EDGE,squats,,92.52,2.74,89.41,0.05,40498,4099,True,0,0,IDLE,"Inquadra tutto il corpo (spalle, anche, ginocchia, caviglie)."
+2026-12-22T16:30:22.337895+00:00,sess-1797957018715,6,EDGE,squats,,90.94,2.38,88.20,0.04,40506,4089,True,0,0,IDLE,"Inquadra tutto il corpo (spalle, anche, ginocchia, caviglie)."
+2026-12-22T16:30:22.566186+00:00,sess-1797957018715,7,EDGE,squats,,92.91,3.22,89.31,0.05,40658,4096,True,0,0,IDLE,"Inquadra tutto il corpo (spalle, anche, ginocchia, caviglie)."
+2026-12-22T16:30:22.781929+00:00,sess-1797957018715,8,EDGE,squats,,92.20,2.82,89.01,0.04,40050,4086,True,0,0,IDLE,"Inquadra tutto il corpo (spalle, anche, ginocchia, caviglie)."
+2026-12-22T16:30:23.129670+00:00,sess-1797957018715,9,EDGE,squats,,102.83,6.41,96.02,0.04,41190,4099,True,0,0,IDLE,"Inquadra tutto il corpo (spalle, anche, ginocchia, caviglie)."
+2026-12-22T16:30:23.332295+00:00,sess-1797957018715,10,EDGE,squats,,92.05,3.00,88.66,0.04,41279,4097,True,0,0,IDLE,"Inquadra tutto il corpo (spalle, anche, ginocchia, caviglie)."
+2026-12-22T16:30:23.550539+00:00,sess-1797957018715,11,EDGE,squats,,92.92,2.98,89.55,0.04,43707,4097,True,0,0,IDLE,"Inquadra tutto il corpo (spalle, anche, ginocchia, caviglie)."
+2026-12-22T16:30:23.694169+00:00,sess-1797957018715,12,EDGE,squats,,90.74,2.41,87.95,0.04,41643,4098,True,0,0,IDLE,"Inquadra tutto il corpo (spalle, anche, ginocchia, caviglie)."
+2026-12-22T16:30:23.906909+00:00,sess-1797957018715,13,EDGE,squats,,92.56,2.95,89.24,0.04,42475,4107,True,0,0,IDLE,"Inquadra tutto il corpo (spalle, anche, ginocchia, caviglie)."
+2026-12-22T16:30:24.049667+00:00,sess-1797957018715,14,EDGE,squats,,90.95,2.47,88.12,0.04,43023,4099,True,0,0,IDLE,"Inquadra tutto il corpo (spalle, anche, ginocchia, caviglie)."
+2026-12-22T16:30:24.303982+00:00,sess-1797957018715,15,EDGE,squats,,95.27,4.11,90.80,0.04,44247,4089,True,0,0,IDLE,"Inquadra tutto il corpo (spalle, anche, ginocchia, caviglie)."
+2026-12-22T16:30:24.511276+00:00,sess-1797957018715,16,EDGE,squats,,92.17,2.98,88.81,0.04,44531,4100,True,0,0,IDLE,"Inquadra tutto il corpo (spalle, anche, ginocchia, caviglie)."
+2026-12-22T16:30:24.775520+00:00,sess-1797957018715,17,EDGE,squats,,96.28,4.15,91.77,0.04,41123,4096,True,0,0,IDLE,"Inquadra tutto il corpo (spalle, anche, ginocchia, caviglie)."
+2026-12-22T16:30:25.051686+00:00,sess-1797957018715,18,EDGE,squats,,95.89,4.21,91.31,0.04,46375,4129,True,0,0,IDLE,"Inquadra tutto il corpo (spalle, anche, ginocchia, caviglie)."
+2026-12-22T16:30:25.250134+00:00,sess-1797957018715,19,EDGE,squats,,91.39,2.66,88.34,0.04,45807,4088,True,0,0,IDLE,"Inquadra tutto il corpo (spalle, anche, ginocchia, caviglie)."
+2026-12-22T16:30:25.454402+00:00,sess-1797957018715,20,EDGE,squats,,91.67,2.74,88.55,0.04,41099,4120,True,0,0,IDLE,"Inquadra tutto il corpo (spalle, anche, ginocchia, caviglie)."
+2026-12-22T16:30:25.617881+00:00,sess-1797957018715,21,EDGE,squats,,91.51,2.53,88.52,0.05,44743,4094,True,0,0,IDLE,"Inquadra tutto il corpo (spalle, anche, ginocchia, caviglie)."
+2026-12-22T16:30:25.847566+00:00,sess-1797957018715,22,EDGE,squats,,91.07,2.44,88.17,0.09,42951,4097,True,0,0,IDLE,"Inquadra tutto il corpo (spalle, anche, ginocchia, caviglie)."
+2026-12-22T16:30:26.040370+00:00,sess-1797957018715,23,EDGE,squats,,94.65,2.42,91.57,0.05,42419,4101,True,0,0,IDLE,"Inquadra tutto il corpo (spalle, anche, ginocchia, caviglie)."
+2026-12-22T16:30:26.239280+00:00,sess-1797957018715,24,EDGE,squats,,91.35,2.57,88.40,0.04,43975,4096,True,0,0,IDLE,"Inquadra tutto il corpo (spalle, anche, ginocchia, caviglie)."
+2026-12-22T16:30:26.435570+00:00,sess-1797957018715,25,EDGE,squats,,91.53,2.50,88.68,0.04,41759,4098,True,0,0,IDLE,"Inquadra tutto il corpo (spalle, anche, ginocchia, caviglie)."
+2026-12-22T16:30:26.642901+00:00,sess-1797957018715,26,EDGE,squats,,91.64,2.95,88.33,0.04,41639,4102,True,0,0,IDLE,"Inquadra tutto il corpo (spalle, anche, ginocchia, caviglie)."
+2026-12-22T16:30:26.855386+00:00,sess-1797957018715,27,EDGE,squats,,92.41,2.78,89.23,0.04,39927,4096,True,0,0,IDLE,"Inquadra tutto il corpo (spalle, anche, ginocchia, caviglie)."
+2026-12-22T16:30:27.060532+00:00,sess-1797957018715,28,EDGE,squats,,93.93,2.49,91.00,0.06,42875,4106,True,0,0,IDLE,"Inquadra tutto il corpo (spalle, anche, ginocchia, caviglie)."
+2026-12-22T16:30:27.333154+00:00,sess-1797957018715,29,EDGE,squats,,96.23,4.22,91.61,0.06,43387,4098,True,0,0,IDLE,"Inquadra tutto il corpo (spalle, anche, ginocchia, caviglie)."
+2026-12-22T16:30:27.538352+00:00,sess-1797957018715,30,EDGE,squats,,92.43,2.79,88.69,0.59,43291,4144,True,0,0,STANDING,Posizione iniziale corretta. Inizia la discesa.
+2026-12-22T16:30:27.787795+00:00,sess-1797957018715,31,EDGE,squats,,94.93,3.75,90.71,0.14,44723,4185,True,0,0,STANDING,Posizione iniziale corretta. Inizia la discesa.
+2026-12-22T16:30:28.022335+00:00,sess-1797957018715,32,EDGE,squats,,92.08,2.96,88.63,0.13,42811,4194,True,0,0,STANDING,Posizione iniziale corretta. Inizia la discesa.
+2026-12-22T16:30:28.207191+00:00,sess-1797957018715,33,EDGE,squats,,91.22,2.36,88.38,0.14,42815,4194,True,0,0,STANDING,Posizione iniziale corretta. Inizia la discesa.
+2026-12-22T16:30:28.405118+00:00,sess-1797957018715,34,EDGE,squats,,91.13,2.57,88.10,0.12,43035,4182,True,0,0,STANDING,Posizione iniziale corretta. Inizia la discesa.
+2026-12-22T16:30:28.625620+00:00,sess-1797957018715,35,EDGE,squats,,91.19,2.59,88.14,0.13,41683,4193,True,0,0,STANDING,Posizione iniziale corretta. Inizia la discesa.
+2026-12-22T16:30:28.833969+00:00,sess-1797957018715,36,EDGE,squats,,91.26,2.87,87.94,0.12,42439,4190,True,0,0,STANDING,Posizione iniziale corretta. Inizia la discesa.
+2026-12-22T16:30:28.981780+00:00,sess-1797957018715,37,EDGE,squats,,90.92,2.41,88.05,0.13,42107,4204,True,0,0,STANDING,Posizione iniziale corretta. Inizia la discesa.
+2026-12-22T16:30:29.251035+00:00,sess-1797957018715,38,EDGE,squats,,96.96,2.54,93.52,0.25,42611,4180,True,0,0,STANDING,Posizione iniziale corretta. Inizia la discesa.
+2026-12-22T16:30:29.473542+00:00,sess-1797957018715,39,EDGE,squats,,92.36,3.10,88.78,0.12,41879,4185,True,0,0,STANDING,Posizione iniziale corretta. Inizia la discesa.
+2026-12-22T16:30:29.667195+00:00,sess-1797957018715,40,EDGE,squats,,91.20,2.39,88.34,0.13,42307,4180,True,0,0,STANDING,Posizione iniziale corretta. Inizia la discesa.
+2026-12-22T16:30:29.860408+00:00,sess-1797957018715,41,EDGE,squats,,91.88,2.54,88.83,0.13,43231,4181,True,0,0,STANDING,Posizione iniziale corretta. Inizia la discesa.
+2026-12-22T16:30:30.052942+00:00,sess-1797957018715,42,EDGE,squats,,90.83,2.50,87.86,0.12,42415,4198,True,0,0,STANDING,Posizione iniziale corretta. Inizia la discesa.
+2026-12-22T16:30:30.296980+00:00,sess-1797957018715,43,EDGE,squats,,94.03,3.26,90.10,0.12,41915,4191,True,0,0,STANDING,Posizione iniziale corretta. Inizia la discesa.
+2026-12-22T16:30:30.583624+00:00,sess-1797957018715,44,EDGE,squats,,97.48,4.26,92.72,0.14,42155,4195,True,0,0,STANDING,Posizione iniziale corretta. Inizia la discesa.
+2026-12-22T16:30:30.821263+00:00,sess-1797957018715,45,EDGE,squats,,93.49,3.32,89.71,0.12,42535,4190,True,0,0,STANDING,Posizione iniziale corretta. Inizia la discesa.
+2026-12-22T16:30:31.060320+00:00,sess-1797957018715,46,EDGE,squats,,92.80,3.31,89.03,0.12,41175,4154,True,0,0,STANDING,Posizione iniziale corretta. Inizia la discesa.
+2026-12-22T16:30:31.259613+00:00,sess-1797957018715,47,EDGE,squats,,91.19,2.49,88.22,0.14,39039,4163,True,0,0,STANDING,Posizione iniziale corretta. Inizia la discesa.
+2026-12-22T16:30:31.405483+00:00,sess-1797957018715,48,EDGE,squats,,90.85,2.35,88.04,0.13,40459,4148,True,0,0,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:31.618515+00:00,sess-1797957018715,49,EDGE,squats,,91.88,2.72,88.70,0.14,40063,4157,True,0,0,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:31.789687+00:00,sess-1797957018715,50,EDGE,squats,,91.40,2.33,88.58,0.13,38355,4147,True,0,0,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:31.991220+00:00,sess-1797957018715,51,EDGE,squats,,91.11,2.58,88.04,0.15,41023,4158,True,0,1,ASCENDING,Squat poco profondo: scendi di più.
+2026-12-22T16:30:32.304179+00:00,sess-1797957018715,52,EDGE,squats,,103.43,6.44,96.51,0.12,42271,4180,True,0,1,STANDING,Ripetizione non valida: raggiungi una profondità sufficiente.
+2026-12-22T16:30:32.496762+00:00,sess-1797957018715,53,EDGE,squats,,91.17,2.48,88.24,0.11,42783,4181,True,0,1,STANDING,Ripetizione non valida: raggiungi una profondità sufficiente.
+2026-12-22T16:30:32.749432+00:00,sess-1797957018715,54,EDGE,squats,,94.92,3.79,90.67,0.12,42503,4184,True,0,1,STANDING,Ripetizione non valida: raggiungi una profondità sufficiente.
+2026-12-22T16:30:33.017642+00:00,sess-1797957018715,55,EDGE,squats,,94.37,3.44,90.43,0.13,42339,4189,True,0,1,STANDING,Ripetizione non valida: raggiungi una profondità sufficiente.
+2026-12-22T16:30:33.387640+00:00,sess-1797957018715,56,EDGE,squats,,103.11,6.47,96.11,0.15,41667,4179,True,0,1,STANDING,Ripetizione non valida: raggiungi una profondità sufficiente.
+2026-12-22T16:30:33.748148+00:00,sess-1797957018715,57,EDGE,squats,,100.68,5.77,94.41,0.13,41523,4187,True,0,1,STANDING,Ripetizione non valida: raggiungi una profondità sufficiente.
+2026-12-22T16:30:33.935859+00:00,sess-1797957018715,58,EDGE,squats,,92.50,2.48,89.47,0.15,39155,4181,True,0,1,STANDING,Ripetizione non valida: raggiungi una profondità sufficiente.
+2026-12-22T16:30:34.174455+00:00,sess-1797957018715,59,EDGE,squats,,94.34,3.56,90.31,0.12,39507,4171,True,0,1,STANDING,Ripetizione non valida: raggiungi una profondità sufficiente.
+2026-12-22T16:30:34.364053+00:00,sess-1797957018715,60,EDGE,squats,,91.20,2.48,88.28,0.12,39947,4143,True,0,1,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:34.552140+00:00,sess-1797957018715,61,EDGE,squats,,91.16,2.41,88.29,0.13,40179,4156,True,0,1,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:34.748226+00:00,sess-1797957018715,62,EDGE,squats,,91.26,2.41,88.40,0.12,40235,4135,True,0,1,BOTTOM,Ottima profondità! Spingi per risalire.
+2026-12-22T16:30:34.946775+00:00,sess-1797957018715,63,EDGE,squats,,91.92,2.47,88.79,0.13,38875,4135,True,0,1,BOTTOM,Ottima profondità! Spingi per risalire.
+2026-12-22T16:30:35.266655+00:00,sess-1797957018715,64,EDGE,squats,,97.18,4.12,92.58,0.14,40399,4154,True,0,1,BOTTOM,Ottima profondità! Spingi per risalire.
+2026-12-22T16:30:35.442885+00:00,sess-1797957018715,65,EDGE,squats,,90.90,2.38,88.03,0.13,42267,4123,True,0,1,ASCENDING,Risali mantenendo la schiena neutra.
+2026-12-22T16:30:35.596141+00:00,sess-1797957018715,66,EDGE,squats,,90.80,2.37,88.00,0.12,42935,4143,True,0,1,ASCENDING,Risali mantenendo la schiena neutra.
+2026-12-22T16:30:35.797306+00:00,sess-1797957018715,67,EDGE,squats,,91.35,2.59,88.31,0.12,42403,4112,True,1,1,STANDING,Squat 1 perfetto!
+2026-12-22T16:30:36.086477+00:00,sess-1797957018715,68,EDGE,squats,,95.89,3.55,91.82,0.14,41595,4117,True,1,1,STANDING,Squat 1 perfetto!
+2026-12-22T16:30:36.350275+00:00,sess-1797957018715,69,EDGE,squats,,96.21,4.09,91.67,0.11,41735,4125,True,1,1,STANDING,Squat 1 perfetto!
+2026-12-22T16:30:36.554978+00:00,sess-1797957018715,70,EDGE,squats,,91.78,2.40,88.86,0.13,42015,4121,True,1,1,STANDING,Squat 1 perfetto!
+2026-12-22T16:30:36.742175+00:00,sess-1797957018715,71,EDGE,squats,,91.68,2.43,88.65,0.17,42203,4123,True,1,1,STANDING,Squat 1 perfetto!
+2026-12-22T16:30:36.970432+00:00,sess-1797957018715,72,EDGE,squats,,92.61,2.67,89.41,0.13,42423,4114,True,1,1,STANDING,Squat 1 perfetto!
+2026-12-22T16:30:37.254116+00:00,sess-1797957018715,73,EDGE,squats,,91.21,2.47,88.22,0.13,42627,4131,True,1,1,STANDING,Squat 1 perfetto!
+2026-12-22T16:30:37.482518+00:00,sess-1797957018715,74,EDGE,squats,,98.34,2.99,94.71,0.27,43911,4143,True,1,1,STANDING,Squat 1 perfetto!
+2026-12-22T16:30:37.742236+00:00,sess-1797957018715,75,EDGE,squats,,96.04,4.03,91.51,0.13,39143,4120,True,1,1,STANDING,Squat 1 perfetto!
+2026-12-22T16:30:37.918029+00:00,sess-1797957018715,76,EDGE,squats,,92.09,2.36,89.23,0.13,39731,4136,True,1,1,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:38.166496+00:00,sess-1797957018715,77,EDGE,squats,,94.57,3.32,90.80,0.13,39023,4131,True,1,1,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:38.329882+00:00,sess-1797957018715,78,EDGE,squats,,90.74,2.33,87.95,0.11,40415,4134,True,1,1,BOTTOM,Ottima profondità! Spingi per risalire.
+2026-12-22T16:30:38.594164+00:00,sess-1797957018715,79,EDGE,squats,,91.29,2.49,88.31,0.13,39647,4136,True,1,1,BOTTOM,Ottima profondità! Spingi per risalire.
+2026-12-22T16:30:38.850092+00:00,sess-1797957018715,80,EDGE,squats,,95.47,3.87,91.12,0.14,38535,4186,True,1,1,BOTTOM,Ottima profondità! Spingi per risalire.
+2026-12-22T16:30:39.043986+00:00,sess-1797957018715,81,EDGE,squats,,91.26,2.47,88.34,0.13,40331,4142,True,1,1,BOTTOM,Ottima profondità! Spingi per risalire.
+2026-12-22T16:30:39.299994+00:00,sess-1797957018715,82,EDGE,squats,,94.75,3.70,90.56,0.13,42563,4120,True,1,1,ASCENDING,Risali mantenendo la schiena neutra.
+2026-12-22T16:30:39.555278+00:00,sess-1797957018715,83,EDGE,squats,,96.06,3.99,91.39,0.14,41523,4124,True,2,1,STANDING,Squat 2 perfetto!
+2026-12-22T16:30:39.791689+00:00,sess-1797957018715,84,EDGE,squats,,93.61,3.40,89.74,0.12,41415,4117,True,2,1,STANDING,Squat 2 perfetto!
+2026-12-22T16:30:39.970182+00:00,sess-1797957018715,85,EDGE,squats,,91.33,2.53,88.34,0.12,41655,4119,True,2,1,STANDING,Squat 2 perfetto!
+2026-12-22T16:30:40.219873+00:00,sess-1797957018715,86,EDGE,squats,,94.77,3.62,90.66,0.12,42203,4112,True,2,1,STANDING,Squat 2 perfetto!
+2026-12-22T16:30:40.407748+00:00,sess-1797957018715,87,EDGE,squats,,91.18,2.37,88.33,0.13,42123,4122,True,2,1,STANDING,Squat 2 perfetto!
+2026-12-22T16:30:40.575233+00:00,sess-1797957018715,88,EDGE,squats,,90.80,2.36,88.00,0.11,42031,4111,True,2,1,STANDING,Squat 2 perfetto!
+2026-12-22T16:30:40.849698+00:00,sess-1797957018715,89,EDGE,squats,,96.69,4.08,92.15,0.11,42307,4117,True,2,1,STANDING,Squat 2 perfetto!
+2026-12-22T16:30:41.042538+00:00,sess-1797957018715,90,EDGE,squats,,91.15,2.55,88.11,0.14,43787,4139,True,2,1,STANDING,Squat 2 perfetto!
+2026-12-22T16:30:41.194957+00:00,sess-1797957018715,91,EDGE,squats,,90.81,2.43,87.89,0.12,45215,4134,True,2,1,STANDING,Squat 2 perfetto!
+2026-12-22T16:30:41.446153+00:00,sess-1797957018715,92,EDGE,squats,,94.53,3.58,90.50,0.12,43071,4127,True,2,1,STANDING,Squat 2 perfetto!
+2026-12-22T16:30:41.736758+00:00,sess-1797957018715,93,EDGE,squats,,99.70,5.28,93.92,0.12,42831,4123,True,2,1,STANDING,Squat 2 perfetto!
+2026-12-22T16:30:41.929220+00:00,sess-1797957018715,94,EDGE,squats,,91.79,2.42,88.91,0.13,43027,4141,True,2,1,STANDING,Squat 2 perfetto!
+2026-12-22T16:30:42.142327+00:00,sess-1797957018715,95,EDGE,squats,,92.31,2.92,88.93,0.12,42903,4115,True,2,1,STANDING,Squat 2 perfetto!
+2026-12-22T16:30:42.387266+00:00,sess-1797957018715,96,EDGE,squats,,94.44,3.27,90.71,0.12,43015,4117,True,2,1,STANDING,Squat 2 perfetto!
+2026-12-22T16:30:42.643376+00:00,sess-1797957018715,97,EDGE,squats,,94.47,3.69,90.34,0.12,42495,4120,True,2,1,STANDING,Squat 2 perfetto!
+2026-12-22T16:30:42.978146+00:00,sess-1797957018715,98,EDGE,squats,,97.36,4.37,92.54,0.11,42415,4120,True,2,1,STANDING,Squat 2 perfetto!
+2026-12-22T16:30:43.287092+00:00,sess-1797957018715,99,EDGE,squats,,103.60,6.61,96.48,0.13,40179,4128,True,2,1,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:43.528776+00:00,sess-1797957018715,100,EDGE,squats,,94.83,3.54,90.79,0.13,40044,4136,True,2,1,BOTTOM,Ottima profondità! Spingi per risalire.
+2026-12-22T16:30:43.783564+00:00,sess-1797957018715,101,EDGE,squats,,95.64,3.95,91.22,0.14,38792,4187,True,2,1,BOTTOM,Ottima profondità! Spingi per risalire.
+2026-12-22T16:30:43.992594+00:00,sess-1797957018715,102,EDGE,squats,,91.21,2.61,88.13,0.14,39644,4142,True,2,1,BOTTOM,Ottima profondità! Spingi per risalire.
+2026-12-22T16:30:44.183394+00:00,sess-1797957018715,103,EDGE,squats,,91.55,2.49,88.44,0.12,42960,4131,True,2,1,ASCENDING,Risali mantenendo la schiena neutra.
+2026-12-22T16:30:44.409382+00:00,sess-1797957018715,104,EDGE,squats,,92.58,2.99,89.15,0.12,41460,4134,True,2,1,ASCENDING,Risali mantenendo la schiena neutra.
+2026-12-22T16:30:44.617414+00:00,sess-1797957018715,105,EDGE,squats,,91.43,2.82,88.19,0.11,41032,4110,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:44.773376+00:00,sess-1797957018715,106,EDGE,squats,,91.07,2.35,88.24,0.13,41036,4112,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:44.978980+00:00,sess-1797957018715,107,EDGE,squats,,91.31,2.37,88.44,0.13,41116,4119,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:45.250461+00:00,sess-1797957018715,108,EDGE,squats,,96.40,4.12,91.81,0.13,41016,4108,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:45.506166+00:00,sess-1797957018715,109,EDGE,squats,,94.99,3.68,90.86,0.12,41088,4115,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:45.784010+00:00,sess-1797957018715,110,EDGE,squats,,97.45,4.28,92.72,0.11,41260,4114,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:46.098754+00:00,sess-1797957018715,111,EDGE,squats,,94.72,3.31,90.89,0.14,41272,4115,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:46.321193+00:00,sess-1797957018715,112,EDGE,squats,,92.38,2.93,88.99,0.12,41224,4122,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:46.505314+00:00,sess-1797957018715,113,EDGE,squats,,91.35,2.38,88.52,0.11,41468,4125,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:46.724175+00:00,sess-1797957018715,114,EDGE,squats,,92.46,2.89,89.11,0.13,41408,4129,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:46.958444+00:00,sess-1797957018715,115,EDGE,squats,,94.18,3.29,90.40,0.13,41388,4126,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:47.158831+00:00,sess-1797957018715,116,EDGE,squats,,91.18,2.44,88.23,0.13,41392,4121,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:47.388423+00:00,sess-1797957018715,117,EDGE,squats,,92.89,3.13,89.30,0.12,41376,4118,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:47.543350+00:00,sess-1797957018715,118,EDGE,squats,,90.73,2.38,87.91,0.11,41436,4120,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:47.701790+00:00,sess-1797957018715,119,EDGE,squats,,90.76,2.32,87.96,0.12,41364,4113,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:47.868149+00:00,sess-1797957018715,120,EDGE,squats,,90.72,2.36,87.91,0.12,41464,4123,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:48.116471+00:00,sess-1797957018715,121,EDGE,squats,,93.60,3.29,89.84,0.12,40560,4109,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:48.418225+00:00,sess-1797957018715,122,EDGE,squats,,100.91,6.01,94.41,0.13,40508,4127,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:48.593106+00:00,sess-1797957018715,123,EDGE,squats,,91.52,2.49,88.34,0.13,42164,4126,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:48.811143+00:00,sess-1797957018715,124,EDGE,squats,,92.12,2.86,88.81,0.11,41304,4122,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:49.048885+00:00,sess-1797957018715,125,EDGE,squats,,92.32,2.95,88.88,0.13,39476,4125,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:49.223130+00:00,sess-1797957018715,126,EDGE,squats,,90.82,2.35,88.03,0.11,40540,4125,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:49.383658+00:00,sess-1797957018715,127,EDGE,squats,,90.87,2.33,88.08,0.11,40712,4117,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:49.582793+00:00,sess-1797957018715,128,EDGE,squats,,91.22,2.49,88.25,0.12,39980,4135,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:49.829469+00:00,sess-1797957018715,129,EDGE,squats,,93.94,3.26,90.20,0.13,40656,4120,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:50.104382+00:00,sess-1797957018715,130,EDGE,squats,,95.77,3.24,92.07,0.12,40956,4119,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:50.301820+00:00,sess-1797957018715,131,EDGE,squats,,91.02,2.51,88.05,0.11,41028,4121,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:50.519952+00:00,sess-1797957018715,132,EDGE,squats,,92.14,2.83,88.85,0.12,40752,4123,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:50.736002+00:00,sess-1797957018715,133,EDGE,squats,,91.85,2.85,88.56,0.11,41728,4117,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:50.940620+00:00,sess-1797957018715,134,EDGE,squats,,92.50,2.80,89.18,0.15,40796,4117,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:51.110657+00:00,sess-1797957018715,135,EDGE,squats,,91.15,2.40,88.28,0.14,39888,4124,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:51.299663+00:00,sess-1797957018715,136,EDGE,squats,,90.67,2.40,87.81,0.11,42216,4117,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:51.531129+00:00,sess-1797957018715,137,EDGE,squats,,92.82,3.20,89.14,0.13,39312,4114,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:51.769490+00:00,sess-1797957018715,138,EDGE,squats,,94.20,3.34,90.41,0.12,39948,4116,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:52.084210+00:00,sess-1797957018715,139,EDGE,squats,,97.46,4.18,92.80,0.13,41636,4122,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:52.302042+00:00,sess-1797957018715,140,EDGE,squats,,92.03,2.77,88.81,0.11,40704,4126,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:52.460756+00:00,sess-1797957018715,141,EDGE,squats,,90.73,2.40,87.85,0.12,43384,4119,True,3,1,STANDING,Squat 3 perfetto!
+2026-12-22T16:30:52.794988+00:00,sess-1797957018715,142,EDGE,squats,,98.43,5.51,92.47,0.11,42112,4139,True,3,1,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:53.035778+00:00,sess-1797957018715,143,EDGE,squats,,92.67,3.20,88.81,0.12,40924,4147,True,3,1,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:53.224715+00:00,sess-1797957018715,144,EDGE,squats,,91.13,2.54,88.12,0.12,41632,4151,True,3,1,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:53.466975+00:00,sess-1797957018715,145,EDGE,squats,,93.86,3.34,90.02,0.13,41212,4141,True,3,1,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:53.708229+00:00,sess-1797957018715,146,EDGE,squats,,93.15,3.29,89.40,0.12,41732,4134,True,3,1,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:53.902673+00:00,sess-1797957018715,147,EDGE,squats,,90.95,2.47,87.99,0.15,41124,4137,True,3,1,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:54.116031+00:00,sess-1797957018715,148,EDGE,squats,,91.43,2.79,88.18,0.12,41280,4151,True,3,1,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:54.317147+00:00,sess-1797957018715,149,EDGE,squats,,91.26,2.50,88.31,0.12,41268,4150,True,3,1,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:54.523575+00:00,sess-1797957018715,150,EDGE,squats,,91.88,2.91,88.48,0.14,41244,4138,True,3,1,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:54.742487+00:00,sess-1797957018715,151,EDGE,squats,,92.35,2.89,89.00,0.13,41668,4136,True,3,1,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:54.977159+00:00,sess-1797957018715,152,EDGE,squats,,94.12,3.40,90.25,0.13,41656,4162,True,3,1,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:55.300086+00:00,sess-1797957018715,153,EDGE,squats,,99.19,4.85,93.86,0.12,41660,4163,True,3,1,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:55.555844+00:00,sess-1797957018715,154,EDGE,squats,,96.05,4.05,91.49,0.13,41588,4159,True,3,1,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:55.785348+00:00,sess-1797957018715,155,EDGE,squats,,93.49,3.28,89.74,0.13,41580,4148,True,3,1,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:55.971946+00:00,sess-1797957018715,156,EDGE,squats,,91.62,2.39,88.71,0.13,42832,4149,True,3,1,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:56.211999+00:00,sess-1797957018715,157,EDGE,squats,,93.33,3.15,89.61,0.14,40880,4148,True,3,1,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:56.408238+00:00,sess-1797957018715,158,EDGE,squats,,91.55,2.62,88.49,0.11,41436,4133,True,3,1,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:56.560810+00:00,sess-1797957018715,159,EDGE,squats,,90.73,2.48,87.79,0.11,42964,4154,True,3,1,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:56.727893+00:00,sess-1797957018715,160,EDGE,squats,,91.59,2.45,88.70,0.11,42180,4150,True,3,1,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:56.987809+00:00,sess-1797957018715,161,EDGE,squats,,96.66,4.05,92.10,0.13,41524,4162,True,3,1,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:57.235200+00:00,sess-1797957018715,162,EDGE,squats,,92.33,2.98,88.69,0.20,42392,4150,True,3,1,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:57.510108+00:00,sess-1797957018715,163,EDGE,squats,,97.53,4.16,92.65,0.13,40648,4155,True,3,1,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:57.698664+00:00,sess-1797957018715,164,EDGE,squats,,91.00,2.33,88.21,0.11,38876,4145,True,3,1,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:57.925778+00:00,sess-1797957018715,165,EDGE,squats,,93.79,3.42,89.87,0.13,40580,4140,True,3,1,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:58.232781+00:00,sess-1797957018715,166,EDGE,squats,,99.00,4.63,93.84,0.13,42384,4164,True,3,1,DESCENDING,Scendi controllando ginocchia e schiena.
+2026-12-22T16:30:58.508066+00:00,sess-1797957018715,167,EDGE,squats,,97.26,4.05,92.68,0.13,39780,4180,True,3,1,BOTTOM,Ottima profondità! Spingi per risalire.
+2026-12-22T16:30:58.736260+00:00,sess-1797957018715,168,EDGE,squats,,93.60,3.40,89.75,0.11,38768,4168,True,3,1,BOTTOM,Ottima profondità! Spingi per risalire.
+2026-12-22T16:30:58.939836+00:00,sess-1797957018715,169,EDGE,squats,,93.26,2.54,90.21,0.13,41936,4158,True,3,1,ASCENDING,Risali mantenendo la schiena neutra.
+2026-12-22T16:30:59.177999+00:00,sess-1797957018715,170,EDGE,squats,,94.25,3.36,90.40,0.13,41784,4153,True,3,1,ASCENDING,Risali mantenendo la schiena neutra.
+2026-12-22T16:30:59.381667+00:00,sess-1797957018715,171,EDGE,squats,,91.34,2.63,88.23,0.13,40956,4134,True,4,1,STANDING,Squat 4 perfetto!
+2026-12-22T16:30:59.667522+00:00,sess-1797957018715,172,EDGE,squats,,98.14,4.10,93.56,0.13,40388,4159,True,4,1,STANDING,Squat 4 perfetto!
+2026-12-22T16:31:00.218754+00:00,sess-1797957018715,173,EDGE,squats,,103.40,6.38,96.46,0.15,40832,4152,True,4,1,STANDING,Squat 4 perfetto!
+2026-12-22T16:31:00.469784+00:00,sess-1797957018715,174,EDGE,squats,,95.63,3.83,91.09,0.21,40900,4146,True,4,1,STANDING,Squat 4 perfetto!
+2026-12-22T16:31:00.679378+00:00,sess-1797957018715,175,EDGE,squats,,92.04,2.96,88.62,0.11,40892,4151,True,4,1,STANDING,Squat 4 perfetto!
+2026-12-22T16:31:00.859339+00:00,sess-1797957018715,176,EDGE,squats,,91.09,2.35,88.25,0.13,40464,4165,True,4,1,STANDING,Squat 4 perfetto!
+2026-12-22T16:31:01.078033+00:00,sess-1797957018715,177,EDGE,squats,,102.47,2.51,99.48,0.13,40888,4140,True,4,1,STANDING,Squat 4 perfetto!
+2026-12-22T16:31:01.373809+00:00,sess-1797957018715,178,EDGE,squats,,99.64,5.14,94.02,0.13,42360,4156,True,4,1,STANDING,Squat 4 perfetto!
+2026-12-22T16:31:01.576352+00:00,sess-1797957018715,179,EDGE,squats,,92.10,2.96,88.63,0.14,42420,4136,True,4,1,STANDING,Squat 4 perfetto!
+2026-12-22T16:31:01.768518+00:00,sess-1797957018715,180,EDGE,squats,,91.05,2.45,88.11,0.13,43196,4134,True,4,1,STANDING,Squat 4 perfetto!
+2026-12-22T16:31:01.935427+00:00,sess-1797957018715,181,EDGE,squats,,102.57,2.42,99.16,0.41,44648,4133,True,4,1,STANDING,Squat 4 perfetto!
+2026-12-22T16:31:02.501023+00:00,sess-1797957018715,182,EDGE,squats,,355.44,4.18,328.50,11.90,46796,4135,True,4,1,STANDING,Squat 4 perfetto!
+2026-12-22T16:31:02.871136+00:00,sess-1797957018715,183,EDGE,squats,,119.03,7.52,110.27,0.38,43948,4188,True,4,1,STANDING,Squat 4 perfetto!
+2026-12-22T16:31:03.074227+00:00,sess-1797957018715,184,EDGE,squats,,93.24,2.64,90.54,0.02,37572,300,False,4,1,STANDING,Corpo non rilevato nel frame.
+2026-12-22T16:31:03.419948+00:00,sess-1797957018715,185,EDGE,squats,,231.32,2.99,228.24,0.02,35664,301,False,4,1,STANDING,Corpo non rilevato nel frame.

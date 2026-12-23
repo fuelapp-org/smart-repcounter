@@ -280,7 +280,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--url", default="http://127.0.0.1:8080", help="Backend base URL (http/https/ws/wss)")
     parser.add_argument(
         "--exercise",
-        choices=("squats", "curl", "push_ups"),
+        choices=("squats", "curl", "push_ups", "pull_ups"),
         default="squats",
         help="Exercise ID matching docs/protocol.md",
     )

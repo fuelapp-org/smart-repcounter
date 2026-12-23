@@ -44,6 +44,7 @@ logging.basicConfig(
 logger = logging.getLogger("smart_repcounter.api")
 
 APP_VERSION = "1.0.0"
+CLIENT_LANDMARK_IDS = frozenset((11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28))
 
 
 def _load_mode_label() -> NodeModeType:
@@ -61,6 +62,14 @@ def _load_cors_origins() -> list[str]:
     return [origin.strip() for origin in raw.split(",") if origin.strip()]
 
 
+def _estimated_b64_decoded_bytes(image_b64: str) -> int:
+    raw = image_b64.strip()
+    if "," in raw:
+        raw = raw.split(",", 1)[1]
+    pad = raw.count("=", -2)
+    return max(0, (len(raw) * 3) // 4 - pad)
+
+
 ANALYSIS_TIMEOUT_S: float = float(os.getenv("ANALYSIS_TIMEOUT_S", "5.0"))
 MAX_IMAGE_BYTES: int = int(os.getenv("MAX_IMAGE_BYTES", str(5 * 1024 * 1024)))
 SESSION_TTL_S: float = float(os.getenv("SESSION_TTL_S", "1800.0"))
@@ -69,40 +78,26 @@ SESSION_TTL_S: float = float(os.getenv("SESSION_TTL_S", "1800.0"))
 def _process_frame_sync(
     pipeline: PosePipeline,
     sessions: SessionManager,
-    csv_logger: Optional[BenchmarkCsvLogger],
     *,
     frame: FrameMessage,
     image_bytes: bytes,
     payload_bytes: int,
     mode_label: NodeModeType,
-) -> ResultMessage:
+) -> tuple[ResultMessage, dict[str, float]]:
     with measure_inference() as timer:
-        landmarks = pipeline.estimate_pose_from_bytes(
+        landmarks, decode_ms, pose_ms = pipeline.estimate_pose_from_bytes_timed(
             frame.session_id,
             image_bytes,
             rotation_deg=frame.rotation_deg,
             is_mirrored=frame.is_mirrored,
         )
+        t_fsm = time.perf_counter()
         output = sessions.analyze(frame.session_id, frame.exercise, landmarks)
+        fsm_ms = round((time.perf_counter() - t_fsm) * 1000.0, 2)
 
     pose_detected = len(landmarks) > 0
 
-    if csv_logger is not None:
-        csv_logger.log_frame(
-            session_id=frame.session_id,
-            frame_id=frame.frame_id,
-            mode_used=mode_label,
-            exercise=frame.exercise,
-            inference_ms=timer.elapsed_ms,
-            payload_bytes=payload_bytes,
-            pose_detected=pose_detected,
-            reps=output.reps,
-            errors=output.errors,
-            state=output.state,
-            feedback=output.feedback,
-        )
-
-    return ResultMessage(
+    result = ResultMessage(
         session_id=frame.session_id,
         frame_id=frame.frame_id,
         mode_used=mode_label,
@@ -110,13 +105,20 @@ def _process_frame_sync(
         inference_ms=timer.elapsed_ms,
         payload_bytes=payload_bytes,
         pose_detected=pose_detected,
-        landmarks=landmarks,
+        landmarks=[landmark for landmark in landmarks if landmark.id in CLIENT_LANDMARK_IDS],
         highlight_segments=output.highlight_segments,
         reps=output.reps,
         errors=output.errors,
         state=output.state,
         feedback=output.feedback,
     )
+    timings = {
+        "inference_ms": timer.elapsed_ms,
+        "decode_ms": decode_ms,
+        "pose_ms": pose_ms,
+        "fsm_ms": fsm_ms,
+    }
+    return result, timings
 
 
 async def _send_ws_error(
@@ -148,7 +150,7 @@ def create_app() -> FastAPI:
             session_ttl_s=SESSION_TTL_S,
         )
         app.state.firebase = FirebaseSync()
-        app.state.csv_logger = build_optional_csv_logger()
+        app.state.csv_logger: Optional[BenchmarkCsvLogger] = build_optional_csv_logger()
         logger.info(
             "Smart Rep Counter API started (mode=%s, pose_ready=%s, firebase=%s, timeout=%.1fs)",
             app.state.mode_label,
@@ -227,7 +229,6 @@ def create_app() -> FastAPI:
                 raw_session_id = data.get("session_id")
                 raw_frame_id = data.get("frame_id") if isinstance(data.get("frame_id"), int) else None
 
-                # Control message: ping
                 if msg_type == "ping":
                     client_ts = data.get("timestamp_ms") if isinstance(data.get("timestamp_ms"), int) else None
                     pong = PongMessage(
@@ -238,7 +239,6 @@ def create_app() -> FastAPI:
                     await websocket.send_json(pong.model_dump(mode="json"))
                     continue
 
-                # Control message: reset
                 if msg_type == "reset":
                     sid = str(raw_session_id or "").strip()
                     if not sid:
@@ -265,7 +265,6 @@ def create_app() -> FastAPI:
                     )
                     continue
 
-                # Frame message validation (distinguish unsupported_exercise explicitly).
                 try:
                     frame = FrameMessage.model_validate(data)
                 except UnsupportedExerciseError as exc:
@@ -293,7 +292,17 @@ def create_app() -> FastAPI:
                     )
                     continue
 
-                # Decode Base64 image & enforce payload size limit.
+                if _estimated_b64_decoded_bytes(frame.image_b64) > MAX_IMAGE_BYTES:
+                    await _send_ws_error(
+                        websocket,
+                        code="payload_too_large",
+                        message=f"Immagine oltre il limite massimo ({MAX_IMAGE_BYTES} byte).",
+                        mode_used=state.mode_label,
+                        session_id=frame.session_id,
+                        frame_id=frame.frame_id,
+                    )
+                    continue
+
                 try:
                     image_bytes = decode_base64_image(frame.image_b64)
                 except ImageDecodeError as exc:
@@ -318,14 +327,12 @@ def create_app() -> FastAPI:
                     )
                     continue
 
-                # Run inference off the event loop with clean timeout.
                 try:
-                    result = await asyncio.wait_for(
+                    result, timings = await asyncio.wait_for(
                         asyncio.to_thread(
                             _process_frame_sync,
                             state.pipeline,
                             state.sessions,
-                            state.csv_logger,
                             frame=frame,
                             image_bytes=image_bytes,
                             payload_bytes=payload_bytes,
@@ -333,7 +340,28 @@ def create_app() -> FastAPI:
                         ),
                         timeout=ANALYSIS_TIMEOUT_S,
                     )
-                    await websocket.send_json(result.model_dump(mode="json"))
+                    result_payload = result.model_dump(mode="json")
+                    tx_bytes = compute_payload_bytes(json.dumps(result_payload, separators=(",", ":")))
+                    await websocket.send_json(result_payload)
+
+                    if state.csv_logger is not None:
+                        state.csv_logger.log_frame(
+                            session_id=frame.session_id,
+                            frame_id=frame.frame_id,
+                            mode_used=state.mode_label,
+                            exercise=frame.exercise,
+                            inference_ms=timings["inference_ms"],
+                            decode_ms=timings["decode_ms"],
+                            pose_ms=timings["pose_ms"],
+                            fsm_ms=timings["fsm_ms"],
+                            payload_bytes=payload_bytes,
+                            tx_bytes=tx_bytes,
+                            pose_detected=result.pose_detected,
+                            reps=result.reps,
+                            errors=result.errors,
+                            state=result.state,
+                            feedback=result.feedback,
+                        )
                 except asyncio.TimeoutError:
                     await _send_ws_error(
                         websocket,
